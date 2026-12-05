@@ -10,6 +10,7 @@ import catalog from '../data/books.json';
 import { GENRES } from '../server/constants/genres';
 import { connectDb } from '../server/db';
 import { Book } from '../server/models/Book';
+import { Order } from '../server/models/Order';
 import { PendingSignup } from '../server/models/PendingSignup';
 import { Rating } from '../server/models/Rating';
 import { recomputeRating } from '../server/services/ratings';
@@ -45,7 +46,7 @@ export async function seed({ quiet = false } = {}) {
   const unknown = data.filter((b) => !(GENRES as readonly string[]).includes(b.category));
   if (unknown.length) throw new Error(`Unknown genre for: ${unknown.map((b) => b.title).join(', ')}`);
   await connectDb();
-  await Promise.all([Book.syncIndexes(), User.syncIndexes(), PendingSignup.syncIndexes(), Rating.syncIndexes()]);
+  await Promise.all([Book.syncIndexes(), User.syncIndexes(), PendingSignup.syncIndexes(), Rating.syncIndexes(), Order.syncIndexes()]);
 
   await Book.bulkWrite(
     data.map((b) => ({

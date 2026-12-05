@@ -22,7 +22,7 @@ export function Pagination({ page, totalPages, onChange }: { page: number; total
   const mobileLink = `inline-flex items-center min-h-11 px-2 font-label text-label-md underline underline-offset-4 rounded-sm ${focusRing}`;
 
   return (
-    <nav aria-label="Catalog pagination" className="flex items-center justify-center gap-gutter-sm pt-gutter-md md:pt-gutter-lg border-t border-light-outline-variant">
+    <nav aria-label="Catalog pagination" className="flex items-center justify-center gap-gutter-sm pt-gutter-md md:pt-gutter-lg border-t border-light-divider">
       {/* Desktop / tablet: numbered */}
       <div className="hidden sm:flex items-center gap-gutter-sm">
         <button type="button" disabled={prevDisabled} onClick={() => onChange(page - 1)} className={`${btn.secondary} disabled:bg-light-surface-container disabled:text-light-on-surface-variant disabled:cursor-not-allowed disabled:hover:border-light-outline-variant`}>

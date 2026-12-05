@@ -223,7 +223,7 @@ The TTL cleanup runs about once a minute, so the code also checks `expiresAt` it
 | `bestseller` | `true` → only bestsellers (≥ 600 copies sold in 30 days) |
 | `sort` | `title` (API default), `popular`, `rating`, `price_asc`, `price_desc`, `year_desc`, `year_asc`. The catalog UI offers Popular (its default), Top rated, Newest and Price ↑/↓ |
 | `page` | Integer ≥ 1, default 1 |
-| `limit` | Integer 1–24, default 12 |
+| `limit` | Integer 1–24, default 12 (the catalog offers 5, 10, 15 or 20 per page, default 10) |
 
 ```json
 200 {

@@ -73,3 +73,13 @@ export interface CheckoutQuote {
   currency: 'EUR';
   lines: CheckoutLine[];
 }
+
+/** A placed order (no status: once placed, it's simply placed). Lines keep the title and price paid. */
+export interface Order {
+  reference: string;
+  /** ISO date-time. */
+  createdAt: string;
+  amountCents: number;
+  currency: 'EUR';
+  lines: CheckoutLine[];
+}

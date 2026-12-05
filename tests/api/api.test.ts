@@ -16,6 +16,7 @@ const { createApp } = await import('../../server/app');
 const { seed } = await import('../../scripts/seed');
 const { PendingSignup } = await import('../../server/models/PendingSignup');
 const { User } = await import('../../server/models/User');
+const { Order } = await import('../../server/models/Order');
 const emailService = await import('../../server/services/email');
 
 const app = createApp();
@@ -34,6 +35,7 @@ afterAll(async () => {
 beforeEach(async () => {
   await PendingSignup.deleteMany({});
   await User.deleteMany({ email: /@test\.de$/ });
+  await Order.deleteMany({});
 });
 
 describe('catalog', () => {
@@ -262,6 +264,41 @@ describe('checkout', () => {
 
   it('rejects non-JSON POSTs (CSRF hardening)', async () => {
     await request(app).post('/api/auth/login').type('form').send('email=a@test.de&password=x').expect(415);
+  });
+});
+
+describe('orders', () => {
+  it('requires login', async () => {
+    await request(app).get('/api/orders').expect(401);
+    await request(app).post('/api/orders').send({ items: [{ bookId: 74, quantity: 1 }] }).expect(401);
+  });
+
+  it('places an order priced by the server and lists only the reader’s own orders, newest first', async () => {
+    const agent = await loggedInAgent();
+    expect((await agent.get('/api/orders').expect(200)).body.items).toEqual([]);
+
+    const quote = (await agent.post('/api/checkout/quote').send({ items: [{ bookId: 74, quantity: 2 }] }).expect(200)).body;
+    // A price sent by the client is ignored.
+    const first = await agent.post('/api/orders').send({ items: [{ bookId: 74, quantity: 2, unitPriceCents: 1 }] }).expect(201);
+    expect(first.body.order).toMatchObject({ amountCents: quote.amountCents, currency: 'EUR', lines: quote.lines });
+    expect(first.body.order.reference).toMatch(/^EB-[A-Z0-9]{8}$/);
+    const second = await agent.post('/api/orders').send({ items: [{ bookId: 75, quantity: 1 }] }).expect(201);
+
+    const mine = (await agent.get('/api/orders').expect(200)).body.items;
+    expect(mine.map((o: { reference: string }) => o.reference)).toEqual([second.body.order.reference, first.body.order.reference]);
+
+    // Another reader sees none of them.
+    await agent.post('/api/auth/logout').send({}).expect(204);
+    const other = request.agent(app);
+    await request(app).post('/api/auth/signup/request-otp').send({ email: 'other@test.de', password: 'other-password' });
+    await other.post('/api/auth/signup/verify-otp').send({ email: 'other@test.de', otp: lastOtp }).expect(201);
+    expect((await other.get('/api/orders').expect(200)).body.items).toEqual([]);
+  });
+
+  it('refuses empty carts and unknown books like the quote does', async () => {
+    const agent = await loggedInAgent();
+    expect((await agent.post('/api/orders').send({ items: [] }).expect(400)).body.error.code).toBe('CART_EMPTY');
+    expect((await agent.post('/api/orders').send({ items: [{ bookId: 9999, quantity: 1 }] }).expect(400)).body.error.code).toBe('BOOK_NOT_FOUND');
   });
 });
 

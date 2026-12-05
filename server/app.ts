@@ -8,6 +8,7 @@ import { asyncHandler } from './routes/asyncHandler';
 import { authRouter } from './routes/auth';
 import { booksRouter } from './routes/books';
 import { checkoutRouter } from './routes/checkout';
+import { ordersRouter } from './routes/orders';
 
 export function createApp() {
   getEnv(); // fail fast on bad configuration
@@ -40,6 +41,7 @@ export function createApp() {
   api.use(booksRouter);
   api.use('/auth', authRouter);
   api.use(checkoutRouter);
+  api.use(ordersRouter);
   api.use((_req, _res, next) => next(new AppError(404, 'NOT_FOUND', 'Unknown API route.')));
 
   app.use('/api', api);

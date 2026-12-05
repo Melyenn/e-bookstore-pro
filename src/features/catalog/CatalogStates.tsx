@@ -59,7 +59,7 @@ export function CatalogEmpty({
           </div>
         </div>
       </section>
-      <section aria-labelledby="start-genre" className="pt-gutter-xl border-t border-light-outline-variant flex flex-col gap-gutter-lg">
+      <section aria-labelledby="start-genre" className="pt-gutter-xl border-t border-light-divider flex flex-col gap-gutter-lg">
         <div className="flex items-baseline justify-between gap-gutter-md">
           <h2 id="start-genre" className="font-headline text-headline-md text-light-on-surface">
             Start with a genre
