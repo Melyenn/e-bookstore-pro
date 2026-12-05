@@ -84,16 +84,17 @@ The email text lives in `server/services/email.ts`. Gmail allows about 500 email
 
 ```
 api/index.ts                 Vercel entry → Express app
-server/                      app.ts, env.ts, db.ts (cached connection), models/, routes/, middleware/, services/ (otp, email)
+server/                      app.ts, env.ts, db.ts (cached connection), models/, routes/, middleware/, services/ (otp, email, ratings)
 src/
   App.tsx                    Providers + routes (RequireAuth guards /cart, /checkout*)
   api/                       Typed fetch wrappers + ApiError
   components/                Header, Footer, BookCover, CoverFan, GenreTile, Toast, Alert, Skeleton, …  (ui.ts = design class recipes)
   features/home/             Home page
-  features/catalog/          CatalogPage (URL state ?q=&genre=&page=), BookCard, GenreChips, Pagination, empty/error states
+  features/catalog/          CatalogPage (all filters in the URL), FilterPanel, BookCard, Pagination, empty/error states
+  features/book/             BookDetailPage, RateBook
   features/auth/             AuthContext (session restore), Login, Signup (2 steps + OTP input), RequireAuth
   features/cart/             cartReducer (pure, tested), CartContext (localStorage per user, pending add), CartPage
-  features/checkout/         CheckoutPage (server-priced summary + Payment Element), SuccessPage, mock payments
+  features/checkout/         CheckoutPage (server-priced summary + demo card form; ?buy=<id> = one-book Buy now), SuccessPage
   lib/                       formatPrice (de-DE EUR), returnTo (open-redirect safe), pendingAdd, storage, covers
 data/books.json              Real books (32): Goodreads' most-read lists of 2025; covers in public/covers/
 scripts/seed.ts              Idempotent seed
@@ -104,5 +105,5 @@ tests/unit, tests/api, tests/e2e
 - **Server vs. client state:** TanStack Query for catalog data (caching, `keepPreviousData` between pages, retry); two small contexts (`AuthContext`, `CartContext`) for client state.
 - **Guest "Add to cart":** the book is saved to `sessionStorage` (`pendingAdd`) and the guest goes to `/signup?returnTo=<current URL>`. After login/sign-up, `CartContext` loads `cart:<userId>`, adds the pending book and shows a toast; the auth page navigates back to `returnTo`.
 - **Route guards:** `RequireAuth` waits for the session restore (`GET /api/auth/me`) before deciding, so refreshing `/cart` never bounces to login.
-- **Payments:** the client sends only `{ bookId, quantity }`; the API prices from MongoDB, creates the PaymentIntent and returns the authoritative lines and total, which the payment page displays.
+- **Payments:** the client sends only `{ bookId, quantity }`; the API prices from MongoDB (`POST /api/checkout/quote`) and returns the authoritative lines and total, which the payment page displays. The card form is a demo; no money moves.
 # e-bookstore-pro
