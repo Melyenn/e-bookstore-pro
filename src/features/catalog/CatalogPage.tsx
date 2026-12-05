@@ -338,7 +338,7 @@ export function CatalogPage() {
           ref={filterCol}
           id="catalog-filters"
           aria-label="Filters"
-          className={`${filtersOpen ? 'fixed inset-0 z-50 flex flex-col bg-light-surface' : 'hidden'} ${filtersHidden ? 'md:hidden' : 'md:block'} md:static md:inset-auto md:z-auto md:bg-transparent md:w-56 shrink-0 md:sticky md:top-[calc(theme(spacing.header)+var(--toolbar-h,61px)+16px)] md:overflow-y-auto md:overscroll-contain md:pr-gutter-sm md:-mr-gutter-sm thin-scrollbar`}
+          className={`${filtersOpen ? 'fixed inset-0 z-50 flex flex-col bg-light-surface' : 'hidden'} ${filtersHidden ? 'md:hidden' : 'md:block'} md:static md:inset-auto md:z-auto md:bg-transparent md:w-56 shrink-0 md:sticky md:top-[calc(theme(spacing.header)+var(--toolbar-h,61px)+16px)] md:overflow-y-auto md:overscroll-contain md:pr-gutter-sm md:-mr-gutter-sm md:pl-1.5 md:-ml-1.5 thin-scrollbar`}
         >
           {/* Phones: full-screen sheet with its own scroll and a "show results" bar. */}
           <div className="md:hidden flex items-center justify-between px-gutter-md min-h-14 border-b border-light-outline-variant">

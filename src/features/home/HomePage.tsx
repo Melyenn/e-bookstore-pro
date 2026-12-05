@@ -38,6 +38,8 @@ function HeroCovers() {
               key={c.book.id}
               src={c.book.coverImage}
               alt=""
+              // The front cover is the page's largest image (LCP): fetch it first.
+              fetchPriority={c.size === 'lg' ? 'high' : undefined}
               className={`absolute ${sizeCls[c.size]} aspect-[2/3] object-cover rounded-md shadow-md border border-light-outline-variant ${c.cls}`}
             />
           ))}
