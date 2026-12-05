@@ -16,7 +16,13 @@ export const SORT_OPTIONS: { value: BookSort; label: string }[] = [
 ];
 export const DEFAULT_SORT: BookSort = 'popular';
 
-export const parseSearchField = (v: string | null): SearchField => (v === 'title' || v === 'author' ? v : 'all');
+/** Books per page the reader can pick (`?limit=`). */
+export const PAGE_SIZES = [5, 10, 15, 20] as const;
+export const DEFAULT_PAGE_SIZE = 10;
+export const parsePageSize = (v: string | null): number =>
+  (PAGE_SIZES as readonly number[]).includes(Number(v)) ? Number(v) : DEFAULT_PAGE_SIZE;
+
+export const parseSearchField =(v: string | null): SearchField => (v === 'title' || v === 'author' ? v : 'all');
 
 export const parseSort = (v: string | null): BookSort =>
   SORT_OPTIONS.some((o) => o.value === v) ? (v as BookSort) : DEFAULT_SORT;

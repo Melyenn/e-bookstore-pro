@@ -7,7 +7,8 @@ import { formatCardNumber, formatExpiry, mockCharge } from './mockCard';
 
 interface Props {
   amountCents: number;
-  onSuccess: () => void;
+  /** Runs after the demo card is accepted; if it throws, its message is shown under the form. */
+  onSuccess: () => void | Promise<void>;
 }
 
 function PayButton({ amountCents, busy, disabled }: { amountCents: number; busy: boolean; disabled?: boolean }) {
@@ -47,9 +48,16 @@ export function PaymentForm({ amountCents, onSuccess }: Props) {
     setBusy(true);
     await new Promise((r) => setTimeout(r, 900)); // feel like a network round-trip
     const result = mockCharge(number, expiry, cvc);
-    if (result.ok) onSuccess();
-    else {
+    if (!result.ok) {
       setError(result.message);
+      setBusy(false);
+      return;
+    }
+    try {
+      await onSuccess();
+    } catch (err) {
+      // e.g. the order could not be saved: say so and let the reader try again.
+      setError(err instanceof Error ? err.message : 'We could not place your order. Please try again.');
       setBusy(false);
     }
   }

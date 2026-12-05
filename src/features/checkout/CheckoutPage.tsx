@@ -1,8 +1,9 @@
 import { useMemo } from 'react';
-import { useQuery } from '@tanstack/react-query';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
 import { ApiError } from '../../api/client';
 import { fetchCheckoutQuote } from '../../api/checkout';
+import { placeOrder } from '../../api/orders';
 import { Alert } from '../../components/Alert';
 import { BookCover } from '../../components/BookCover';
 import { SkeletonBlock } from '../../components/Skeleton';
@@ -22,6 +23,7 @@ export function CheckoutPage() {
   const cart = useCart();
   const { user, signOut } = useAuth();
   const navigate = useNavigate();
+  const queryClient = useQueryClient();
   // `/checkout?buy=14` = "Buy now": pay for that one book only; the cart is left untouched.
   const [params] = useSearchParams();
   const buyId = parseBookId(params.get('buy') ?? undefined);
@@ -44,10 +46,12 @@ export function CheckoutPage() {
   if (buyId === null && !cart.ready) return <Spinner label="Loading your cart…" />;
   if (items.length === 0) return <Navigate to="/cart" replace />;
 
-  function onSuccess() {
+  // The demo card was accepted: record the order on the server (it prices it again), then show it.
+  async function onSuccess() {
     if (!intent.data) return;
-    const reference = `EB-${Date.now().toString(36).toUpperCase()}`;
-    lastOrder.set({ amountCents: intent.data.amountCents, lines: intent.data.lines, reference });
+    const { order } = await placeOrder(items);
+    lastOrder.set({ amountCents: order.amountCents, lines: order.lines, reference: order.reference });
+    void queryClient.invalidateQueries({ queryKey: ['orders'] });
     navigate('/checkout/success', { replace: true });
     if (buyId === null) cart.clear(); // Buy now never touches the cart
   }

@@ -2,18 +2,21 @@
 @tailwind components;
 @tailwind utilities;
 
-/* From the approved design */
-.material-symbols-outlined {
-  display: inline-block;
-  width: 1em;
-  height: 1em;
-  line-height: 1 !important;
-  box-sizing: content-box;
-  overflow: hidden;
-  white-space: nowrap;
-  direction: ltr;
-  vertical-align: middle;
-  font-size: 24px;
+/* From the approved design. In the components layer so utilities on an <Icon> (text-[18px], hidden,
+   sm:block…) override these defaults; outside a layer this rule came after the utilities and beat them. */
+@layer components {
+  .material-symbols-outlined {
+    display: inline-block;
+    width: 1em;
+    height: 1em;
+    line-height: 1 !important;
+    box-sizing: content-box;
+    overflow: hidden;
+    white-space: nowrap;
+    direction: ltr;
+    vertical-align: middle;
+    font-size: 24px;
+  }
 }
 .small-caps {
   font-variant: small-caps;

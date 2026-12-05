@@ -66,6 +66,15 @@ export function Header() {
               <span className="inline-block w-11 md:w-36 h-11 rounded-full bg-light-surface-container-low animate-pulse" aria-hidden="true" />
             ) : user ? (
               <>
+                <Link
+                  to="/orders"
+                  aria-label="Your orders"
+                  aria-current={location.pathname === '/orders' ? 'page' : undefined}
+                  className={`${pill} gap-1.5 md:gap-2 min-w-11 px-3 md:px-4 py-2 bg-light-surface-container-low text-light-on-surface border border-light-outline-variant hover:border-light-primary`}
+                >
+                  <Icon name="receipt_long" className="text-light-primary" />
+                  <span className="hidden md:inline">Orders</span>
+                </Link>
                 <div className="hidden md:inline-flex items-center gap-gutter-sm pl-2 border-l border-light-outline-variant">
                   <span className="font-body text-body-md text-light-on-surface-variant max-w-[14rem] truncate" title={user.email}>
                     {user.email}

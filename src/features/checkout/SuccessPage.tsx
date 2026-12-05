@@ -51,6 +51,9 @@ export function SuccessPage() {
           <Link to="/books" className={`${btn.primary} px-8`}>
             Continue browsing
           </Link>
+          <Link to="/orders" className={`${btn.link} px-4`}>
+            View your orders
+          </Link>
           <Link to="/" className={`${btn.link} px-4`}>
             Back to home
           </Link>

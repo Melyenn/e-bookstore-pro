@@ -55,8 +55,9 @@ function RangeFilter({
           {p.label}
         </label>
       ))}
+      {/* From – To get the whole row; Apply sits on its own line below. */}
       <form
-        className="flex items-center gap-gutter-xs pt-gutter-xs"
+        className="flex flex-col gap-gutter-xs pt-gutter-xs"
         onSubmit={(e) => {
           e.preventDefault();
           let a = parse(from);
@@ -66,20 +67,22 @@ function RangeFilter({
           onDone?.();
         }}
       >
-        <label htmlFor={`${ids}-from`} className="sr-only">
-          {fromLabel}
-        </label>
-        <input id={`${ids}-from`} type="number" inputMode="decimal" min={0} step={step} placeholder={unit ? `Min ${unit}` : 'From'} value={from} onChange={(e) => setFrom(e.target.value)} className={numberCls} />
-        <span aria-hidden="true" className="text-light-on-surface-variant">
-          –
-        </span>
-        <label htmlFor={`${ids}-to`} className="sr-only">
-          {toLabel}
-        </label>
-        <input id={`${ids}-to`} type="number" inputMode="decimal" min={0} step={step} placeholder={unit ? `Max ${unit}` : 'To'} value={to} onChange={(e) => setTo(e.target.value)} className={numberCls} />
+        <div className="flex items-center gap-gutter-xs">
+          <label htmlFor={`${ids}-from`} className="sr-only">
+            {fromLabel}
+          </label>
+          <input id={`${ids}-from`} type="number" inputMode="decimal" min={0} step={step} placeholder={unit ? `From ${unit}` : 'From'} value={from} onChange={(e) => setFrom(e.target.value)} className={`${numberCls} flex-1`} />
+          <span aria-hidden="true" className="text-light-on-surface-variant">
+            –
+          </span>
+          <label htmlFor={`${ids}-to`} className="sr-only">
+            {toLabel}
+          </label>
+          <input id={`${ids}-to`} type="number" inputMode="decimal" min={0} step={step} placeholder={unit ? `To ${unit}` : 'To'} value={to} onChange={(e) => setTo(e.target.value)} className={`${numberCls} flex-1`} />
+        </div>
         <button
           type="submit"
-          className={`shrink-0 min-h-11 px-3 rounded-full bg-light-surface-container-low border border-light-outline-variant font-label text-label-md text-light-on-surface hover:border-light-primary ${focusRing}`}
+          className={`w-full min-h-11 px-4 rounded-full bg-light-surface-container-low border border-light-outline-variant font-label text-label-md text-light-on-surface hover:border-light-primary ${focusRing}`}
         >
           Apply
         </button>
@@ -98,7 +101,7 @@ function Section({ title, activeCount = 0, first = false, children }: { title: s
   const [open, setOpen] = useState(true);
   const bodyId = useId();
   return (
-    <section className={first ? '' : 'border-t border-light-outline-variant'}>
+    <section className={first ? '' : 'border-t border-light-divider'}>
       <h3>
         <button
           type="button"
@@ -156,7 +159,7 @@ export function FilterPanel({
 
   return (
     <div className="flex flex-col">
-      <div className="hidden md:flex items-center justify-between gap-2 pb-gutter-xs border-b border-light-outline-variant">
+      <div className="hidden md:flex items-center justify-between gap-2 pb-gutter-xs border-b border-light-divider">
         <h2 className="font-headline text-headline-md text-light-on-surface">Filters</h2>
         {total > 0 && (
           <button type="button" onClick={onClearAll} className={linkBtn}>
@@ -177,7 +180,8 @@ export function FilterPanel({
                   className={control}
                 />
                 <span className="flex-1">{g}</span>
-                {counts?.[g] !== undefined && <span aria-hidden="true" className="font-label text-label-sm text-light-on-surface-variant tabular-nums">{counts[g]}</span>}
+                {/* Same 24 px box as the group's expand arrow, so the counts line up under it. */}
+                {counts?.[g] !== undefined && <span aria-hidden="true" className="w-6 shrink-0 text-center font-label text-label-sm text-light-on-surface-variant tabular-nums">{counts[g]}</span>}
               </label>
             </li>
           ))}
@@ -216,7 +220,7 @@ export function FilterPanel({
       </Section>
 
       <Section title="Price" activeCount={has(price) ? 1 : 0}>
-        <RangeFilter name="price" value={price} presets={PRICE_PRESETS} onChange={(r) => onChange({ price: r })} unit="€" step="0.01" fromLabel="Minimum price in euros" toLabel="Maximum price in euros" />
+        <RangeFilter name="price" value={price} presets={PRICE_PRESETS} onChange={(r) => onChange({ price: r })} unit="€" step="0.01" fromLabel="Price from (euros)" toLabel="Price to (euros)" />
       </Section>
     </div>
   );

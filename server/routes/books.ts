@@ -5,7 +5,7 @@ import { AppError } from '../errors';
 import { requireAuth, readUser } from '../middleware/requireAuth';
 import { Book, toPublicBook, toPublicBookDetail } from '../models/Book';
 import { Rating } from '../models/Rating';
-import { recomputeRating } from '../services/ratings';
+import { recomputeBookRating } from '../services/ratings';
 import { asyncHandler } from './asyncHandler';
 
 export const booksRouter = Router();
@@ -143,13 +143,14 @@ booksRouter.get(
     const { id } = idParam.parse(req.params);
     const book = await Book.findOne({ id }).lean();
     if (!book) throw new AppError(404, 'BOOK_NOT_FOUND', 'We could not find that book.');
-    const [byAuthor, related] = await Promise.all([
+    // One round trip for the rest: the reader's own rating doesn't depend on the book document.
+    const user = readUser(req);
+    const [byAuthor, related, mine] = await Promise.all([
       Book.find({ author: book.author, id: { $ne: id } }).sort({ popularityRank: 1, title: 1 }).limit(4).lean(),
       Book.find({ category: book.category, id: { $ne: id }, author: { $ne: book.author } }).sort({ popularityRank: 1, title: 1 }).limit(4).lean(),
+      user ? Rating.findOne({ bookId: id, userId: user.id }, { stars: 1 }).lean() : null,
     ]);
     // `myRating` is personal, so this response must not be cached by shared caches.
-    const user = readUser(req);
-    const mine = user ? await Rating.findOne({ bookId: id, userId: user.id }).lean() : null;
     res.set('Cache-Control', 'private, no-cache');
     res.json({
       book: toPublicBookDetail(book),
@@ -171,8 +172,7 @@ booksRouter.put(
     const { stars } = ratingBody.parse(req.body);
     if (!(await Book.exists({ id }))) throw new AppError(404, 'BOOK_NOT_FOUND', 'We could not find that book.');
     await Rating.updateOne({ bookId: id, userId: req.user!.id }, { $set: { stars } }, { upsert: true });
-    await recomputeRating([id]);
-    const book = await Book.findOne({ id }, { rating: 1, ratingCount: 1 }).lean();
-    res.json({ myRating: stars, rating: book!.rating, ratingCount: book!.ratingCount });
+    const { rating, ratingCount } = await recomputeBookRating(id);
+    res.json({ myRating: stars, rating, ratingCount });
   }),
 );

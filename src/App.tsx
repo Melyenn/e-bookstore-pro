@@ -16,6 +16,7 @@ import { CatalogPage } from './features/catalog/CatalogPage';
 import { CheckoutPage } from './features/checkout/CheckoutPage';
 import { SuccessPage } from './features/checkout/SuccessPage';
 import { HomePage } from './features/home/HomePage';
+import { OrdersPage } from './features/orders/OrdersPage';
 
 const queryClient = new QueryClient({
   defaultOptions: {
@@ -45,6 +46,7 @@ export function App() {
                     <Route path="cart" element={<RequireAuth><CartPage /></RequireAuth>} />
                     <Route path="checkout" element={<RequireAuth><CheckoutPage /></RequireAuth>} />
                     <Route path="checkout/success" element={<RequireAuth><SuccessPage /></RequireAuth>} />
+                    <Route path="orders" element={<RequireAuth><OrdersPage /></RequireAuth>} />
                     <Route path="*" element={<NotFound />} />
                   </Route>
                 </Routes>

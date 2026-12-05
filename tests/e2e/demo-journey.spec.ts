@@ -53,7 +53,7 @@ test('guest browses, signs up with OTP, fills the cart and pays', async ({ page 
 
   // 1. Catalog grid with euro prices; page 2 and back.
   await page.goto('/books');
-  await expect(catalogGrid(page).getByRole('article')).toHaveCount(12);
+  await expect(catalogGrid(page).getByRole('article')).toHaveCount(10);
   await expect(page.getByText(/\d+,\d{2}\s€/).first()).toBeVisible();
   const firstTitle = await catalogGrid(page).getByRole('heading').first().textContent();
   await page.getByRole('button', { name: /^(Next|Page 2)$/ }).first().click();
@@ -153,6 +153,15 @@ test('guest browses, signs up with OTP, fills the cart and pays', async ({ page 
   await expect(page.getByRole('heading', { name: 'Thank you, your payment was successful' })).toBeVisible();
   await expect(page.getByText(/We received 40,97\s€/)).toBeVisible();
   await expect(page.getByRole('link', { name: 'Cart with 0 items' })).toBeVisible();
+  const reference = (await page.getByText(/^Order reference: EB-/).textContent())!.replace('Order reference: ', '');
+
+  // 9b. The order is listed on "Your orders" with the same reference and total.
+  await page.getByRole('link', { name: 'View your orders' }).click();
+  await expect(page).toHaveURL(/\/orders$/);
+  const order = page.getByRole('article', { name: `Order ${reference}` });
+  await expect(order).toBeVisible();
+  await expect(order.getByLabel(/^Total 40,97\s€$/)).toBeVisible();
+  await expect(page.getByText('1 order, newest first')).toBeVisible();
 
   // 10. Log out, log back in.
   await page.getByRole('button', { name: /Log out/ }).first().click();
@@ -222,7 +231,7 @@ test('catalog shows the error state with Retry when the API fails', async ({ pag
   await expect(page.getByRole('heading', { name: "We couldn't load the books" })).toBeVisible({ timeout: 20_000 });
   fail = false;
   await page.getByRole('button', { name: 'Retry' }).click();
-  await expect(catalogGrid(page).getByRole('article')).toHaveCount(12);
+  await expect(catalogGrid(page).getByRole('article')).toHaveCount(10);
 });
 
 test('no horizontal scrolling on key screens', async ({ page }) => {
@@ -236,7 +245,7 @@ test('no horizontal scrolling on key screens', async ({ page }) => {
 
 test('changing a filter mid-list brings the first result back into view', async ({ page }) => {
   await page.goto('/books');
-  await expect(catalogGrid(page).getByRole('article')).toHaveCount(12);
+  await expect(catalogGrid(page).getByRole('article')).toHaveCount(10);
   // Scroll to the pagination at the bottom of the list.
   await page.getByRole('navigation', { name: 'Catalog pagination' }).scrollIntoViewIfNeeded();
   await expect(catalogGrid(page).getByRole('article').first()).not.toBeInViewport();
@@ -250,29 +259,64 @@ test('changing a filter mid-list brings the first result back into view', async 
 
   // Sorting is a new result set too.
   await page.mouse.wheel(0, 2000);
-  if (isMobile(page)) await page.getByRole('combobox', { name: 'Sort by' }).selectOption('price_asc');
+  if (isMobile(page)) await pickMobileSort(page, 'Price: low to high');
   else await page.getByRole('radio', { name: 'Price: low to high' }).click();
   await expect(page).toHaveURL(/sort=price_asc/);
   await expect(catalogGrid(page).getByRole('article').first()).toBeInViewport({ ratio: 0.3 });
 });
 
+/** Phones: open the sort menu under its icon button and pick an option. */
+async function pickMobileSort(page: Page, label: string) {
+  await page.getByRole('button', { name: /^Sort by:/ }).click();
+  await page.getByRole('menuitemradio', { name: label }).click();
+}
+
 test('sort: Popular by default; Price flips between low→high and high→low', async ({ page }) => {
   await page.goto('/books');
-  await expect(catalogGrid(page).getByRole('article')).toHaveCount(12);
+  await expect(catalogGrid(page).getByRole('article')).toHaveCount(10);
   const prices = async () =>
     (await catalogGrid(page).getByText(/^\d+,\d{2}\s€$/).allTextContents()).map((t) => Number(t.replace(/[^\d,]/g, '').replace(',', '.')));
   // Popular first: bestsellers lead the list.
   await expect(catalogGrid(page).getByRole('article').first().getByText('Bestseller')).toBeVisible();
 
-  if (isMobile(page)) await page.getByRole('combobox', { name: 'Sort by' }).selectOption('price_asc');
+  if (isMobile(page)) await pickMobileSort(page, 'Price: low to high');
   else await page.getByRole('radio', { name: 'Price: low to high' }).click();
   await expect(page).toHaveURL(/sort=price_asc/);
   await expect.poll(async () => { const p = await prices(); return p.join() === [...p].sort((a, b) => a - b).join() && p[0] < p[p.length - 1]; }).toBe(true);
 
-  if (isMobile(page)) await page.getByRole('combobox', { name: 'Sort by' }).selectOption('price_desc');
+  if (isMobile(page)) await pickMobileSort(page, 'Price: high to low');
   else await page.getByRole('radio', { name: 'Price: low to high' }).click(); // same button again → reverse
   await expect(page).toHaveURL(/sort=price_desc/);
   await expect.poll(async () => { const p = await prices(); return p.join() === [...p].sort((a, b) => b - a).join() && p[0] > p[p.length - 1]; }).toBe(true);
+});
+
+test('books per page: 10 by default; a dropdown under its button offers 5, 10, 15, 20; kept in the URL, back to page 1', async ({ page }) => {
+  await page.goto('/books?page=2');
+  const total = Number((await page.getByText(/^\d+ of \d+ books?$/).textContent())!.match(/of (\d+)/)![1]);
+  const trigger = page.getByRole('button', { name: /^Books per page:/ });
+  await expect(trigger).toHaveAccessibleName('Books per page: 10');
+
+  const pick = async (n: number) => {
+    await trigger.click();
+    const menu = page.getByRole('menu', { name: 'Books per page' });
+    // The menu opens right under its button.
+    const [t, m] = [await trigger.boundingBox(), await menu.boundingBox()];
+    expect(m!.y).toBeGreaterThanOrEqual(t!.y + t!.height);
+    expect(Math.abs(m!.x + m!.width - (t!.x + t!.width))).toBeLessThan(2);
+    await menu.getByRole('menuitemradio', { name: String(n), exact: true }).click();
+  };
+
+  await pick(20);
+  await expect(page).toHaveURL(/limit=20/);
+  await expect(page).not.toHaveURL(/page=2/);
+  await expect(catalogGrid(page).getByRole('article')).toHaveCount(Math.min(20, total));
+
+  await pick(5);
+  await expect(catalogGrid(page).getByRole('article')).toHaveCount(Math.min(5, total));
+
+  await pick(10);
+  await expect(page).not.toHaveURL(/limit=/);
+  await expect(catalogGrid(page).getByRole('article')).toHaveCount(Math.min(10, total));
 });
 
 test('book page: open from the catalog, read details, related books, clean URLs', async ({ page }) => {

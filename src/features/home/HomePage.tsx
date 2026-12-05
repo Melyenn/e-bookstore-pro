@@ -13,6 +13,7 @@ import { formatPrice } from '../../lib/formatPrice';
 import { COVERS, type RealCover } from '../../lib/realCovers';
 import { useDocumentTitle } from '../../lib/useDocumentTitle';
 import { BuyActions } from '../cart/BuyActions';
+import { BestsellerMark } from '../catalog/BookCard';
 import { useBooks, useGenres } from '../catalog/queries';
 
 
@@ -38,6 +39,8 @@ function HeroCovers() {
               key={c.book.id}
               src={c.book.coverImage}
               alt=""
+              // The front cover is the page's largest image (LCP): fetch it first.
+              fetchPriority={c.size === 'lg' ? 'high' : undefined}
               className={`absolute ${sizeCls[c.size]} aspect-[2/3] object-cover rounded-md shadow-md border border-light-outline-variant ${c.cls}`}
             />
           ))}
@@ -77,19 +80,25 @@ function SectionHead({ id, title, subtitle, link }: { id: string; title: string;
 /** Smaller book card for the Home shelves; a horizontal swipe row on mobile, a grid from md up. */
 function ShelfCard({ book, large }: { book: Book; large?: boolean }) {
   return (
-    <article className={`shrink-0 snap-start ${large ? 'w-56 md:w-auto' : 'w-40 md:w-auto'} flex flex-col gap-gutter-sm h-full`}>
-      <Link to={bookPath(book)} tabIndex={-1} aria-hidden="true" className="block transition-transform duration-state-change hover:-translate-y-0.5">
-        <BookCover book={book} size={large ? 'card' : 'compact'} decorative />
-      </Link>
-      <div className="flex flex-col gap-gutter-sm flex-1 justify-between">
-        <div className={large ? 'flex items-baseline justify-between gap-2' : 'flex flex-col'}>
-          <div>
-            <h3 className="font-headline text-headline-sm text-light-on-surface line-clamp-2">
+    <article className={`shrink-0 snap-start min-w-0 ${large ? 'w-56 md:w-auto' : 'w-40 md:w-auto'} flex flex-col gap-gutter-sm h-full`}>
+      <div className="relative transition-transform duration-state-change hover:-translate-y-0.5">
+        <Link to={bookPath(book)} tabIndex={-1} aria-hidden="true" className="block">
+          <BookCover book={book} size={large ? 'card' : 'compact'} decorative />
+        </Link>
+        {book.bestseller && <BestsellerMark className="absolute top-2 right-2 pointer-events-none" />}
+      </div>
+      {/* One line per field ("…" when too long), so every card on the shelf keeps the same frame. */}
+      <div className="flex flex-col gap-gutter-sm flex-1 justify-between min-w-0">
+        <div className={large ? 'flex items-baseline justify-between gap-2 min-w-0' : 'flex flex-col min-w-0'}>
+          <div className="min-w-0">
+            <h3 className="font-headline text-headline-sm text-light-on-surface truncate" title={book.title}>
               <Link to={bookPath(book)} className={`rounded-sm hover:text-light-primary hover:underline underline-offset-4 ${focusRing}`}>
                 {book.title}
               </Link>
             </h3>
-            <p className="font-body text-body-md text-light-on-surface-variant line-clamp-1">{book.author}</p>
+            <p className="font-body text-body-md text-light-on-surface-variant truncate" title={book.author}>
+              {book.author}
+            </p>
           </div>
           <span className={`font-label ${large ? 'text-label-lg' : 'text-label-md'} text-light-primary tabular-nums shrink-0`}>
             {formatPrice(book.priceCents)}
@@ -221,10 +230,9 @@ export function HomePage() {
 
       {/* 5. Three small promises */}
       <section aria-label="Bookshop promises" className="max-w-7xl w-full mx-auto px-gutter-md md:px-gutter-xl py-gutter-xl">
-        <ul className="grid grid-cols-1 md:grid-cols-3 gap-gutter-sm md:gap-gutter-lg">
+        <ul className="grid grid-cols-1 md:grid-cols-2 gap-gutter-sm md:gap-gutter-lg">
           {[
             ['menu_book', 'Browse freely – no account needed'],
-            ['euro', 'Prices in euros'],
             ['bolt', 'Digital editions – nothing to ship'],
           ].map(([icon, text]) => (
             <li key={icon} className="flex items-center gap-gutter-md rounded-lg bg-light-surface-container-low border border-light-outline-variant px-gutter-lg py-gutter-md">

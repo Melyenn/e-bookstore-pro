@@ -56,6 +56,8 @@ export default {
         'light-on-surface-variant': '#4A443D',
         'light-outline': '#635B52',
         'light-outline-variant': '#DFD8CA',
+        // Section dividers (lines between parts of a page): lighter than borders of cards and inputs.
+        'light-divider': '#E7E0D3',
         'light-inverse-surface': '#2F312F',
         'light-inverse-on-surface': '#F7F3EB',
         'light-inverse-primary': '#A6D0B9',

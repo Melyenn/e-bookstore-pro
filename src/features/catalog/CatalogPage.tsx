@@ -1,20 +1,48 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import { useSearchParams } from 'react-router-dom';
 import type { BookSort, SearchField } from '../../api/books';
+import { ChoiceMenu } from '../../components/ChoiceMenu';
 import { Icon } from '../../components/Icon';
 import { BookCardSkeleton } from '../../components/Skeleton';
 import { focusRing } from '../../components/ui';
 import { formatPrice } from '../../lib/formatPrice';
-import { local } from '../../lib/storage';
 import { useDocumentTitle } from '../../lib/useDocumentTitle';
 import { BookCard } from './BookCard';
 import { CatalogEmpty, CatalogError } from './CatalogStates';
 import { FilterPanel, type FilterState } from './FilterPanel';
 import { Pagination } from './Pagination';
-import { DEFAULT_SORT, PRICE_PRESETS, SEARCH_FIELDS, SORT_OPTIONS, YEAR_PRESETS, parseGenres, parseNumber, parseSearchField, parseSort, sameRange, type Range } from './catalogParams';
+import { SortMenu } from './SortMenu';
+import { DEFAULT_PAGE_SIZE, DEFAULT_SORT, PAGE_SIZES, PRICE_PRESETS, SEARCH_FIELDS, SORT_OPTIONS, YEAR_PRESETS, parseGenres, parseNumber, parsePageSize, parseSearchField, parseSort, sameRange, type Range } from './catalogParams';
 import { useBooks, useGenres } from './queries';
 
-const PAGE_SIZE = 12;
+const PAGE_SIZE_OPTIONS = PAGE_SIZES.map((n) => ({ value: n as number, label: String(n) }));
+
+/** "Per page 10 ▾": a dropdown whose menu opens right under the button (on every screen size). */
+function PageSizePicker({ value, onChange }: { value: number; onChange: (n: number) => void }) {
+  return (
+    <div className="flex items-center gap-gutter-xs shrink-0">
+      <span aria-hidden="true" className="font-label text-label-md text-light-on-surface-variant">
+        Per page
+      </span>
+      <ChoiceMenu
+        value={value}
+        options={PAGE_SIZE_OPTIONS}
+        onChange={onChange}
+        heading="Books per page"
+        showHeading={false}
+        triggerLabel={`Books per page: ${value}`}
+        triggerClassName={`inline-flex items-center gap-0.5 min-h-9 pl-3 pr-1.5 rounded-full bg-light-surface-container-low text-light-on-surface border border-light-outline-variant font-label text-label-md tabular-nums hover:border-light-primary ${focusRing}`}
+      >
+        {(open) => (
+          <>
+            {value}
+            <Icon name="arrow_drop_down" className={`text-[24px] transition-transform duration-state-change ${open ? 'rotate-180' : ''}`} />
+          </>
+        )}
+      </ChoiceMenu>
+    </div>
+  );
+}
 const FILTER_KEYS = ['genre', 'q', 'in', 'yearFrom', 'yearTo', 'priceMin', 'priceMax', 'minRating', 'bestseller'] as const;
 
 const pillCls = `inline-flex items-center gap-1.5 min-h-9 pl-3 pr-2 py-1 rounded-full bg-light-secondary-container text-light-on-secondary-container border border-light-outline-variant font-label text-label-md hover:border-light-primary ${focusRing}`;
@@ -47,10 +75,10 @@ const euro = (n: number) => formatPrice(Math.round(n * 100));
  * window", so the whole column (and its own scrollbar) is visible without scrolling the page —
  * shorter at first, growing as it sticks under the header.
  */
-function useFitToViewport(ref: React.RefObject<HTMLElement>, enabled: boolean) {
+function useFitToViewport(ref: React.RefObject<HTMLElement>) {
   useLayoutEffect(() => {
     const el = ref.current;
-    if (!el || !enabled) return;
+    if (!el) return;
     const desktop = window.matchMedia('(min-width: 768px)');
     let frame = 0;
     const fit = () => {
@@ -75,7 +103,7 @@ function useFitToViewport(ref: React.RefObject<HTMLElement>, enabled: boolean) {
       desktop.removeEventListener('change', fit);
       el.style.maxHeight = '';
     };
-  }, [ref, enabled]);
+  }, [ref]);
 }
 
 /**
@@ -95,17 +123,12 @@ export function CatalogPage() {
   const bestseller = params.get('bestseller') === 'true';
   const sort: BookSort = parseSort(params.get('sort'));
   const page = Math.max(1, Number(params.get('page')) || 1);
+  const pageSize = parsePageSize(params.get('limit'));
   const year: Range = { from: yearFrom, to: yearTo };
   const price: Range = { from: priceMin, to: priceMax };
   const narrowed = [yearFrom, yearTo, priceMin, priceMax, minRating].some((v) => v !== undefined) || bestseller;
-  // Phones: filter column closed until asked for. Desktop: shown, unless the reader hid it (remembered).
+  // Phones: filter sheet closed until asked for. Desktop: the filter column is always shown.
   const [filtersOpen, setFiltersOpen] = useState(false);
-  const [filtersHidden, setFiltersHidden] = useState(() => local.get<boolean>('catalog:filtersHidden') === true);
-  const toggleDesktopFilters = () =>
-    setFiltersHidden((h) => {
-      local.set('catalog:filtersHidden', !h || null);
-      return !h;
-    });
 
   const genres = useGenres();
   const books = useBooks({
@@ -120,7 +143,7 @@ export function CatalogPage() {
     bestseller,
     sort,
     page,
-    limit: PAGE_SIZE,
+    limit: pageSize,
   });
   const gridTop = useRef<HTMLDivElement>(null);
   const filterCol = useRef<HTMLElement>(null);
@@ -137,7 +160,7 @@ export function CatalogPage() {
     ro.observe(bar);
     return () => ro.disconnect();
   }, []);
-  useFitToViewport(filterCol, !filtersHidden);
+  useFitToViewport(filterCol);
 
   useDocumentTitle(selectedGenres.length ? `${selectedGenres.join(', ')} books` : q ? `Search: ${q}` : 'Find your next read');
 
@@ -159,6 +182,8 @@ export function CatalogPage() {
   const num = (v?: number) => (v === undefined ? null : String(v));
   const setGenres = (gs: string[]) => update({ genre: gs.length ? gs.join(',') : null });
   const setSort = (v: BookSort) => update({ sort: v === DEFAULT_SORT ? null : v });
+  // A new page size starts again at page 1 (the old page number would point somewhere else).
+  const setPageSize = (n: number) => update({ limit: n === DEFAULT_PAGE_SIZE ? null : String(n) });
   const setField = (f: SearchField) => update({ in: f === 'all' ? null : f });
   const clearAll = () => update(Object.fromEntries(FILTER_KEYS.map((k) => [k, null])));
   const clearFilters = () => update(Object.fromEntries(FILTER_KEYS.filter((k) => k !== 'q' && k !== 'in').map((k) => [k, null])));
@@ -228,10 +253,10 @@ export function CatalogPage() {
 
   return (
     <div ref={pageRoot} className="max-w-wide w-full mx-auto px-gutter-md md:px-gutter-xl py-gutter-lg md:pt-section md:pb-section flex flex-col gap-gutter-md md:gap-gutter-lg">
-      <div className="flex flex-col gap-gutter-xs md:border-b md:border-light-outline-variant md:pb-gutter-md">
+      <div className="flex flex-col gap-gutter-xs md:border-b md:border-light-divider md:pb-gutter-md">
         <h1 className="font-display text-display-lg-mobile md:text-display-lg text-light-on-surface">{q ? `Results for “${q}”` : 'Find your next read'}</h1>
         <p className="font-body text-body-md text-light-on-surface-variant">
-          {catalogSize ? `${catalogSize} digital editions across ${genres.data!.items.length} genres` : 'Browse digital editions by genre or search directly—no account required.'}
+          {catalogSize} result(s)
         </p>
       </div>
 
@@ -239,7 +264,9 @@ export function CatalogPage() {
           Phones get one compact row (labels hidden, sort as an icon). */}
       <div
         ref={toolbar}
-        className="sticky top-mobile-search md:top-header z-20 -mx-gutter-md px-gutter-md md:-mx-gutter-xl md:px-gutter-xl py-gutter-xs bg-light-surface border-b border-light-outline-variant flex items-center justify-between gap-gutter-sm"
+        // The background runs edge to edge (it covers the list while pinned), but the bottom rule stops at the
+        // page margins like the line under the title: drawn by ::after, inset by the same gutter.
+        className="sticky top-mobile-search md:top-header z-20 -mx-gutter-md px-gutter-md md:-mx-gutter-xl md:px-gutter-xl py-gutter-xs bg-light-surface flex items-center justify-between gap-gutter-sm after:absolute after:bottom-0 after:h-px after:bg-light-divider after:inset-x-gutter-md md:after:inset-x-gutter-xl"
       >
         <div role="radiogroup" aria-label="Search in" className="flex items-center gap-gutter-sm min-w-0">
           <span className="hidden sm:inline font-label text-label-md text-light-on-surface-variant">Search in</span>
@@ -271,16 +298,6 @@ export function CatalogPage() {
             <Icon name="tune" className="text-[20px]" />
             Filters{activeCount > 0 && ` (${activeCount})`}
           </button>
-          <button
-            type="button"
-            aria-expanded={!filtersHidden}
-            aria-controls="catalog-filters"
-            onClick={toggleDesktopFilters}
-            className={`hidden md:inline-flex items-center gap-2 min-h-11 px-4 rounded-full bg-light-surface-container-low text-light-on-surface border border-light-outline-variant font-label text-label-md hover:border-light-primary ${focusRing}`}
-          >
-            <Icon name="tune" className="text-[20px]" />
-            {filtersHidden ? `Show filters${activeCount > 0 ? ` (${activeCount})` : ''}` : 'Hide filters'}
-          </button>
           {/* Wide screens: sort as buttons (Popular · Top rated · Newest · Price ↑↓). */}
           <div role="radiogroup" aria-label="Sort by" className="hidden xl:flex items-center gap-gutter-sm">
             <span className="font-label text-label-md text-light-on-surface-variant">Sort by</span>
@@ -309,18 +326,20 @@ export function CatalogPage() {
               })}
             </div>
           </div>
-          {/* Narrower screens: one compact picker with the same choices (an icon button on phones). */}
-          <div className="xl:hidden relative flex items-center justify-center min-w-11 min-h-11 sm:min-w-0 rounded-full sm:rounded-none bg-light-surface-container-low sm:bg-transparent border border-light-outline-variant sm:border-0">
+          {/* Phones: an icon button whose menu opens right under it. */}
+          <div className="sm:hidden">
+            <SortMenu value={sort} options={SORT_OPTIONS} onChange={setSort} isDefault={sort === DEFAULT_SORT} />
+          </div>
+          {/* Tablets / small laptops: one compact native picker with the same choices. */}
+          <div className="hidden sm:flex xl:hidden relative items-center">
             <label htmlFor="catalog-sort" className="sr-only">
               Sort by
             </label>
-            <Icon name="swap_vert" className="sm:hidden pointer-events-none text-[20px] text-light-on-surface" />
-            {sort !== DEFAULT_SORT && <span aria-hidden="true" className="sm:hidden absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-light-primary" />}
             <select
               id="catalog-sort"
               value={sort}
               onChange={(e) => setSort(e.target.value as BookSort)}
-              className={`absolute inset-0 w-full h-full opacity-0 sm:static sm:opacity-100 sm:w-auto sm:h-auto appearance-none min-h-11 pl-4 pr-10 py-2 rounded-full bg-light-surface-container-low text-light-on-surface border border-light-outline-variant font-label text-label-md cursor-pointer hover:border-light-primary ${focusRing}`}
+              className={`appearance-none min-h-11 pl-4 pr-10 py-2 rounded-full bg-light-surface-container-low text-light-on-surface border border-light-outline-variant font-label text-label-md cursor-pointer hover:border-light-primary ${focusRing}`}
             >
               {SORT_OPTIONS.map((o) => (
                 <option key={o.value} value={o.value}>
@@ -328,7 +347,7 @@ export function CatalogPage() {
                 </option>
               ))}
             </select>
-            <Icon name="expand_more" className="hidden sm:block absolute right-3 pointer-events-none text-light-on-surface-variant text-[20px]" />
+            <Icon name="expand_more" className="absolute right-3 pointer-events-none text-light-on-surface-variant text-[20px]" />
           </div>
         </div>
       </div>
@@ -338,10 +357,10 @@ export function CatalogPage() {
           ref={filterCol}
           id="catalog-filters"
           aria-label="Filters"
-          className={`${filtersOpen ? 'fixed inset-0 z-50 flex flex-col bg-light-surface' : 'hidden'} ${filtersHidden ? 'md:hidden' : 'md:block'} md:static md:inset-auto md:z-auto md:bg-transparent md:w-56 shrink-0 md:sticky md:top-[calc(theme(spacing.header)+var(--toolbar-h,61px)+16px)] md:overflow-y-auto md:overscroll-contain md:pr-gutter-sm md:-mr-gutter-sm thin-scrollbar`}
+          className={`${filtersOpen ? 'fixed inset-0 z-50 flex flex-col bg-light-surface' : 'hidden'} md:block md:static md:inset-auto md:z-auto md:bg-transparent md:w-56 shrink-0 md:sticky md:top-[calc(theme(spacing.header)+var(--toolbar-h,61px)+16px)] md:overflow-y-auto md:overscroll-contain md:pr-gutter-sm md:-mr-gutter-sm md:pl-1.5 md:-ml-1.5 thin-scrollbar`}
         >
           {/* Phones: full-screen sheet with its own scroll and a "show results" bar. */}
-          <div className="md:hidden flex items-center justify-between px-gutter-md min-h-14 border-b border-light-outline-variant">
+          <div className="md:hidden flex items-center justify-between px-gutter-md min-h-14 border-b border-light-divider">
             <span className="font-headline text-headline-md text-light-on-surface">Filters</span>
             <button type="button" onClick={() => setFiltersOpen(false)} aria-label="Close filters" className={`inline-flex items-center justify-center min-w-11 min-h-11 rounded-full hover:bg-light-surface-container-low ${focusRing}`}>
               <Icon name="close" />
@@ -356,7 +375,7 @@ export function CatalogPage() {
               onClearAll={clearFilters}
             />
           </div>
-          <div className="md:hidden flex items-center gap-gutter-sm px-gutter-md py-gutter-sm border-t border-light-outline-variant bg-light-surface">
+          <div className="md:hidden flex items-center gap-gutter-sm px-gutter-md py-gutter-sm border-t border-light-divider bg-light-surface">
             {activeCount > 0 && (
               <button type="button" onClick={clearFilters} className={`min-h-11 px-3 rounded-full font-label text-label-md text-light-primary underline underline-offset-4 ${focusRing}`}>
                 Clear all
@@ -375,15 +394,18 @@ export function CatalogPage() {
         <div className="flex-1 min-w-0 w-full flex flex-col gap-gutter-md md:gap-gutter-lg">
           {!showError && (
             <div ref={gridTop} className="flex flex-col gap-gutter-sm scroll-mt-[calc(theme(spacing.mobile-search)+var(--toolbar-h,61px)+12px)] md:scroll-mt-[calc(theme(spacing.header)+var(--toolbar-h,61px)+12px)]">
-              <p className="font-body text-body-md text-light-on-surface-variant tabular-nums" aria-live="polite">
-                {data ? (
-                  <span className="font-bold text-light-on-surface">
-                    {data.total === 0 ? 'No books' : `${data.items.length} of ${data.total} ${data.total === 1 ? 'book' : 'books'}`}
-                  </span>
-                ) : (
-                  'Loading books…'
-                )}
-              </p>
+              <div className="flex items-center justify-between gap-gutter-sm min-h-11">
+                <p className="font-body text-body-md text-light-on-surface-variant tabular-nums" aria-live="polite">
+                  {data ? (
+                    <span className="font-bold text-light-on-surface">
+                      {data.total === 0 ? 'No books' : `${data.items.length} of ${data.total} ${data.total === 1 ? 'book' : 'books'}`}
+                    </span>
+                  ) : (
+                    'Loading books…'
+                  )}
+                </p>
+                {!isEmpty && <PageSizePicker value={pageSize} onChange={setPageSize} />}
+              </div>
               {chips.length > 0 && (
                 <ul aria-label="Active filters" className="flex flex-wrap items-center gap-gutter-xs">
                   {chips.map((c) => (
@@ -425,7 +447,7 @@ export function CatalogPage() {
             <section
               aria-label="Book catalog"
               aria-busy={showSkeleton || books.isFetching}
-              className={`grid grid-cols-2 ${filtersHidden ? 'md:grid-cols-3 lg:grid-cols-4 xl:grid-cols-5' : 'lg:grid-cols-3 xl:grid-cols-4'} gap-x-gutter-md md:gap-x-gutter-lg gap-y-gutter-lg md:gap-y-gutter-xl items-stretch transition-opacity duration-state-change ${
+              className={`grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-gutter-md md:gap-x-gutter-lg gap-y-gutter-lg md:gap-y-gutter-xl items-stretch transition-opacity duration-state-change ${
                 books.isPlaceholderData ? 'opacity-60' : ''
               }`}
             >
