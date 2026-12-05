@@ -3,6 +3,23 @@
 **Based on:** `REQUIREMENTS.md` v3
 **Guiding principle:** the simplest thing that runs the demo scenario end to end on one Vercel URL and shows good frontend craft. Anything that doesn't serve the demo is left out.
 
+> **Change, 2026-12-05 — Stripe removed.** There is no payment provider any more. Checkout shows a
+> demo card form (`4242 4242 4242 4242` succeeds, `4000 0000 0000 0002` is declined) that runs in the
+> browser; no card data leaves it and no money moves. The server still prices the order from the
+> database via `POST /api/checkout/quote` (formerly `/checkout/payment-intent`, now without a client
+> secret). `STRIPE_SECRET_KEY`, `VITE_STRIPE_PUBLISHABLE_KEY`, `server/services/stripe.ts` and the
+> `stripe` / `@stripe/*` packages are gone. Sections below that still describe Stripe are historical.
+>
+> **Change, 2026-12-05 — real books only.** The hand-written mock catalog (71 books) was removed.
+> `data/books.json` now holds 32 real books from Goodreads' "Most Read Books of 2025" article: the
+> overall top 12 (ids 72–83, `goodreads_list: "Overall"`) and 20 from its per-genre lists (ids 84–103).
+> Title, author, first-publication date, publisher, Goodreads list/rank and English-edition cover
+> (Open Library, served from `public/covers/`) are real; descriptions are our own summaries; price is the
+> store's. There are no mock ratings or sales: ratings come only from readers (`PUT /api/books/:id/rating`),
+> "Popular" follows the Goodreads lists (`popularityRank`), and "Bestseller" = the overall top 12.
+> `GET /api/genres` lists only genres that have books. `npm run seed` deletes any book not in the file.
+> **Buy now** opens `/checkout?buy=<id>`: a checkout for that one book; the cart is neither charged nor changed.
+
 ---
 
 ## 1. Architecture Overview
@@ -16,13 +33,13 @@ flowchart LR
     B -- "card data" --> S["Stripe<br/>(test mode)"]
     F --> M[("MongoDB Atlas<br/>M0 free tier")]
     F --> S
-    F --> E["EmailJS REST API"]
+    F --> E["Gmail SMTP (Nodemailer)"]
 ```
 
 - **Frontend:** a Vite-built React single-page app served as static files by Vercel's CDN.
 - **Backend:** one Express app exported as **one** Vercel Serverless Function that handles every `/api/*` route.
 - **Database:** MongoDB Atlas free tier with three collections.
-- **Third parties:** Stripe (test mode) for payments, EmailJS for OTP emails.
+- **Third parties:** Gmail SMTP (Nodemailer) for OTP emails. No payment provider (demo checkout).
 - **Same origin:** the SPA and API share a domain, so there is no CORS setup and the httpOnly auth cookie just works.
 
 ---
@@ -42,7 +59,7 @@ flowchart LR
 | DB access | **Mongoose** | Schemas and indexes in a few lines | Native driver: no schema, more boilerplate |
 | Validation | **zod** (API request bodies and query) | One line per field, typed results | Manual checks |
 | Auth | **jsonwebtoken** + **bcryptjs** | Stateless JWT fits serverless; `bcryptjs` is pure JS, so no native build problems on Vercel | `bcrypt` (native), session store |
-| Email | **EmailJS REST API** via `fetch` | No SDK needed; one HTTP call | `@emailjs/nodejs` SDK: fine too, one more dependency |
+| Email | **Gmail SMTP via Nodemailer** | Two settings (address + App Password), email text kept in code | EmailJS REST API (replaced 2026-12-05: more setup, template lives on their site) |
 | Tests | **Vitest**, pure logic only (cart reducer, price formatting, OTP check) | Cheap, fast, gives something to show | E2E (Playwright): valuable but not worth the time for this POC |
 
 ---
@@ -74,7 +91,7 @@ ebookstore/
 │   │   └── errorHandler.ts   # Maps errors to { error: { code, message } }
 │   └── services/
 │       ├── otp.ts            # generate, hash, verify
-│       ├── email.ts          # EmailJS call, or console log in local mode
+│       ├── email.ts          # Gmail SMTP (Nodemailer), or console log in local mode
 │       └── stripe.ts         # Stripe client
 ├── src/                      # React app
 │   ├── main.tsx
@@ -193,26 +210,54 @@ The TTL cleanup runs about once a minute, so the code also checks `expiresAt` it
 200 { "items": ["Literary Fiction", "Classics", "Science Fiction", "..."] }
 ```
 
-**`GET /api/books?q=&genre=&page=1&limit=12`**
+**`GET /api/books?q=&in=&genre=&yearFrom=&yearTo=&priceMin=&priceMax=&minRating=&bestseller=&sort=&page=1&limit=12`**
 
 | Param | Rules |
 |---|---|
-| `q` | Optional, max 100 chars; case-insensitive partial match on title **or** author |
-| `genre` | Optional; must be one of the 20 genres, otherwise `400 VALIDATION_ERROR` |
+| `q` | Optional, max 100 chars; case-insensitive partial match |
+| `in` | `all` (default: title **or** author), `title` or `author` — where `q` is matched |
+| `genre` | Optional; one genre or several comma-separated (`Fantasy,Horror` = either). Each must be one of the 20 genres, otherwise `400 VALIDATION_ERROR` |
+| `yearFrom`, `yearTo` | Optional whole years, inclusive; `yearFrom > yearTo` → 400 |
+| `priceMin`, `priceMax` | Optional euros, inclusive; `priceMin > priceMax` → 400 |
+| `minRating` | Optional 0–5; only books rated at least this |
+| `bestseller` | `true` → only bestsellers (≥ 600 copies sold in 30 days) |
+| `sort` | `title` (API default), `popular`, `rating`, `price_asc`, `price_desc`, `year_desc`, `year_asc`. The catalog UI offers Popular (its default), Top rated, Newest and Price ↑/↓ |
 | `page` | Integer ≥ 1, default 1 |
 | `limit` | Integer 1–24, default 12 |
 
 ```json
 200 {
   "items": [
-    { "id": 12, "title": "Faust", "author": "Johann Wolfgang von Goethe",
-      "category": "German Literature", "priceCents": 1299, "currency": "EUR", "coverImage": null }
+    { "id": 68, "title": "Faust", "author": "Johann Wolfgang von Goethe", "category": "German Literature",
+      "publishedYear": 1808, "rating": 4.5, "ratingCount": 4092, "bestseller": false,
+      "priceCents": 999, "currency": "EUR", "coverImage": null }
   ],
   "page": 1, "limit": 12, "total": 4, "totalPages": 1
 }
 ```
 
-Sorted by title. A page past the end returns an empty `items` array, not an error.
+A page past the end returns an empty `items` array, not an error.
+
+**`GET /api/books/:id`** — the book page.
+
+```json
+200 {
+  "book": { "id": 13, "title": "The Hobbit", "...": "list fields", "description": "Bilbo Baggins, a comfortable hobbit, …" },
+  "byAuthor": [ "…other books by the same author (list shape)…" ],
+  "related":  [ "…up to 4 popular books in the same genre, other authors…" ]
+}
+404 { "error": { "code": "BOOK_NOT_FOUND", "message": "We could not find that book." } }
+```
+
+**`PUT /api/books/:id/rating`** `{ "stars": 1–5 }` (login required) — one rating per reader and book; rating
+again replaces it. Ratings live in the `ratings` collection (unique `bookId + userId`). A book's shown
+`rating`/`ratingCount` = the imported baseline from the seed file (`ratingBaseAvg` × `ratingBaseCount`, mock
+data) combined with readers' ratings, rounded to one decimal (`server/services/ratings.ts`). `GET /api/books/:id`
+also returns `myRating` for the logged-in reader and is therefore sent with `Cache-Control: private, no-cache`.
+
+The SPA route is `/books/:id-:slug` (e.g. `/books/13-the-hobbit`); only the leading id is read, and a
+bare or outdated slug redirects to the canonical one. List responses do not include `description`. `rating`, `ratingCount` and sales
+figures in `data/books.json` are mock data for the POC.
 
 ### 5.2 Authentication
 
@@ -228,7 +273,7 @@ Request  { "email": "anna@example.de", "password": "at-least-8-chars" }
 | `400 VALIDATION_ERROR` | Bad email, password shorter than 8 |
 | `409 EMAIL_TAKEN` | Email already has an account |
 | `429 OTP_COOLDOWN` | Asked again within 60 s (`details.retryAfterSec`) |
-| `502 EMAIL_SEND_FAILED` | EmailJS call failed |
+| `502 EMAIL_SEND_FAILED` | Gmail SMTP send failed |
 
 Effect: creates or replaces the `pendingSignups` document (new code, attempts reset), then sends the email.
 
@@ -324,7 +369,7 @@ sequenceDiagram
     participant SPA
     participant API
     participant DB as MongoDB
-    participant EJ as EmailJS
+    participant EJ as Gmail SMTP
     SPA->>API: POST /auth/signup/request-otp {email, password}
     API->>DB: users has email? → 409
     API->>API: code = random 6 digits, hash code, hash password
@@ -374,8 +419,8 @@ On app load, `AuthContext` calls `GET /api/auth/me`. Until it answers, protected
 |---|---|---|
 | Book catalog | **Mock** | `data/books.json`, hand-written: real, well-known titles (including German classics) with made-up prices, 3–4 per genre. `npm run seed` upserts by `id`, so it can be re-run safely |
 | Cover images | **Generated** | `BookCover` renders a typographic cover (title, author, genre color) in CSS when `coverImage` is null. No external image host, nothing to break, no licensing question. Real cover URLs can be added later per book |
-| Payments | **Real Stripe, test mode** | Test keys only; test cards `4242…` (success) and `4000 0000 0000 0002` (decline) |
-| OTP email | **Real EmailJS** when deployed; **console** locally | `EMAIL_MODE=console` logs the code in the local server terminal. The server refuses to start with `console` mode on Vercel, so codes can never leak in production |
+| Payments | **Simulated** (no provider) | Demo card form in the browser; `4242…` succeeds, `4000 0000 0000 0002` is declined |
+| OTP email | **Real Gmail SMTP** when deployed; **console** locally | `EMAIL_MODE=console` logs the code in the local server terminal. The server refuses to start with `console` mode on Vercel, so codes can never leak in production |
 | Users | **Real** (Atlas) | Plus an optional `demo@…` account created by the seed script, as a fallback if email delivery fails during the demo |
 | Orders, inventory, tax, shipping | **None** | Out of scope |
 
@@ -384,16 +429,12 @@ On app load, `AuthContext` calls `GET /api/auth/me`. Until it answers, protected
 ```
 MONGODB_URI=
 JWT_SECRET=
-STRIPE_SECRET_KEY=sk_test_...
-VITE_STRIPE_PUBLISHABLE_KEY=pk_test_...
-EMAIL_MODE=emailjs            # or "console" (local only)
-EMAILJS_SERVICE_ID=
-EMAILJS_TEMPLATE_ID=
-EMAILJS_PUBLIC_KEY=
-EMAILJS_PRIVATE_KEY=
+EMAIL_MODE=gmail              # or "console" (local only)
+GMAIL_USER=
+GMAIL_APP_PASSWORD=
 ```
 
-`server/env.ts` validates these at startup and also rejects `sk_live_` keys, so a live Stripe key can't be used by mistake.
+`server/env.ts` validates these at startup.
 
 ---
 
@@ -421,7 +462,7 @@ EMAILJS_PRIVATE_KEY=
 | R1 | Express-on-Vercel routing or bundling problems show up late | Medium / High | Deploy a "hello" endpoint + DB ping on day 1; keep `vercel.json` minimal |
 | R2 | Too many MongoDB connections from serverless instances | Medium / Medium | Cache the Mongoose connection on `globalThis`; small `maxPoolSize` |
 | R3 | Atlas blocks Vercel's changing IPs | High / High | Allow `0.0.0.0/0` for this demo cluster; strong DB password; demo-only data |
-| R4 | EmailJS rejects server-side calls | High / High | Turn on the account setting that allows API calls from non-browser applications; test from the deployed function early |
+| R4 | Gmail rejects the login or flags mail as spam | Medium / High | Use an App Password (2-Step Verification on); test from the deployed function early; tell testers to check Spam |
 | R5 | OTP email is slow, hits the monthly free quota, or lands in spam during the demo | Medium / High | Rehearse with the real inbox; check spam; resend cooldown limits waste; keep the seeded demo account as a fallback to log in |
 | R6 | Cold start makes the first request slow in front of the customer | High / Low | Open the site a few minutes before the demo; skeletons cover the wait |
 | R7 | Payment Element shows extra payment methods or redirects away | Low / Medium | `payment_method_types: ["card"]` and `redirect: "if_required"` |

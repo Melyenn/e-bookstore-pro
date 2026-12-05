@@ -8,7 +8,7 @@ interface CoverBook {
   coverImage?: string | null;
 }
 
-type Size = 'card' | 'compact' | 'anchor' | 'thumb';
+type Size = 'card' | 'compact' | 'anchor' | 'thumb' | 'line';
 
 /**
  * Typographic two-tone cover (design: "solid or two-tone color block, title in Newsreader,
@@ -34,13 +34,33 @@ export function BookCover({
     : ({ role: 'img', 'aria-label': `Cover of ${book.title} by ${book.author}` } as const);
 
   if (book.coverImage) {
+    // Real cover art: same footprint as the typographic cover for each size.
+    const box = { card: 'w-full', compact: 'w-full', anchor: 'w-cover-anchor', thumb: 'w-12', line: 'w-20' }[size];
     return (
       <img
         src={book.coverImage}
         alt={decorative ? '' : `Cover of ${book.title} by ${book.author}`}
+        aria-hidden={decorative || undefined}
         loading="lazy"
-        className={`aspect-[2/3] object-cover rounded-md shadow-sm border border-light-outline-variant ${className}`}
+        decoding="async"
+        className={`${box} aspect-[2/3] object-cover ${size === 'thumb' ? 'rounded-sm' : 'rounded-md'} shadow-sm border border-light-outline-variant bg-light-surface-container shrink-0 ${className}`}
       />
+    );
+  }
+
+  if (size === 'line') {
+    // 80 px wide (≈120 px tall) covers for cart lines: band, title, author surname.
+    return (
+      <div
+        {...a11y}
+        className={`w-20 aspect-[2/3] rounded-md overflow-hidden shadow-sm border border-light-outline-variant ${t.bg} text-paper-ink flex flex-col shrink-0 ${className}`}
+      >
+        <div className={`h-1/4 ${t.band}`} />
+        <div className="flex-1 p-2 flex flex-col justify-between gap-1 overflow-hidden">
+          <span className="font-headline text-label-md leading-tight text-paper-ink line-clamp-4 [overflow-wrap:anywhere]">{book.title}</span>
+          <span className="font-headline text-label-sm small-caps text-paper-ink line-clamp-1">{surname(book.author)}</span>
+        </div>
+      </div>
     );
   }
 
@@ -48,7 +68,7 @@ export function BookCover({
     return (
       <div
         {...a11y}
-        className={`w-14 aspect-[2/3] rounded-sm overflow-hidden shadow-sm border border-light-outline-variant ${t.bg} text-paper-ink flex flex-col shrink-0 ${className}`}
+        className={`w-12 aspect-[2/3] rounded-sm overflow-hidden shadow-sm border border-light-outline-variant ${t.bg} text-paper-ink flex flex-col shrink-0 ${className}`}
       >
         <div className={`h-1/3 ${t.band}`} />
         <div className="flex-1 p-1.5 flex flex-col justify-between overflow-hidden">

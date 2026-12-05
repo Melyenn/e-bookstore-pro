@@ -1,11 +1,12 @@
-import type { PaymentIntentLine } from '../../api/types';
+import type { CheckoutLine } from '../../api/types';
 import { session } from '../../lib/storage';
 
 /** What the success screen shows; kept for this tab only. */
 export interface LastOrder {
   amountCents: number;
-  lines: PaymentIntentLine[];
-  paymentIntentId?: string;
+  lines: CheckoutLine[];
+  /** Demo order number shown on the success screen. */
+  reference?: string;
 }
 
 const KEY = 'lastOrder';

@@ -36,6 +36,8 @@ export default {
         'light-tertiary-container': '#613736',
         'light-on-tertiary-container': '#FFEDEB',
         'light-error': '#BA1A1A',
+        /** Star glyphs for reader ratings (amber, ≥ 4.5:1 on paper). */
+        'rating': '#8A5300',
         'light-on-error': '#FFFFFF',
         'light-error-container': '#FFDAD6',
         'light-on-error-container': '#93000A',
@@ -109,11 +111,15 @@ export default {
         'section': '48px',
         'page-margin': '32px',
         'header': '72px',
+        /** Sticky search bar under the header on phones (catalog only). */
+        'mobile-search': '60px',
         'control': '48px',
         'cover-anchor': '120px',
       },
       maxWidth: {
         'page': '1120px',
+        /** Catalog: room for the filter column next to a 4-column grid. */
+        'wide': '1360px',
         'search': '480px',
         'col-main': '640px',
         'col-side': '400px',

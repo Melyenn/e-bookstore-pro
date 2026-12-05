@@ -27,6 +27,32 @@
   .no-scrollbar::-webkit-scrollbar {
     display: none;
   }
+  /* Add to cart + Buy now pair: labels shorten when the pair itself is narrow, wherever it sits. */
+  .buy-actions {
+    container-type: inline-size;
+  }
+  .buy-label-short {
+    display: none;
+  }
+  @container (max-width: 13rem) {
+    .buy-label-long {
+      display: none;
+    }
+    .buy-label-short {
+      display: inline;
+    }
+  }
+  @container (max-width: 11rem) {
+    .buy-step {
+      width: 1.625rem;
+      height: 1.625rem;
+    }
+  }
+  /* Slim scrollbar for panels with their own scroll (catalog filter column). */
+  .thin-scrollbar {
+    scrollbar-width: thin;
+    scrollbar-color: #c3c8c1 transparent;
+  }
 }
 
 html {

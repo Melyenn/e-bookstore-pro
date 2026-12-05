@@ -1,10 +1,10 @@
 # E-Bookstore Pro — POC
 
-A small, complete online bookstore that proves one buyer journey end to end: **browse as a guest → sign up with an email OTP → add books to the cart → pay in Stripe test mode.**
+A small, complete online bookstore that proves one buyer journey end to end: **browse as a guest → sign up with an email OTP → add books to the cart → pay with a demo card form.**
 
 - **Frontend:** React 18 + TypeScript, Vite, React Router, TanStack Query, Tailwind CSS (design tokens copied 1:1 from the approved UI design)
 - **API:** Express (one Vercel Serverless Function), Mongoose/MongoDB, zod, JWT in an httpOnly cookie, bcryptjs
-- **Integrations:** Stripe Payment Element (EUR, card only), EmailJS REST API (called from the server)
+- **Integrations:** Gmail SMTP via Nodemailer (called from the server). There is **no payment provider**: checkout is a demo card form and no money moves (Stripe was removed on 2026-12-05)
 
 Specs: [`docs/REQUIREMENTS.md`](docs/REQUIREMENTS.md), [`docs/DESIGN.md`](docs/DESIGN.md), UI design in `docs/stitch_bookstore_visual_direction_showcase (1)/`. Progress: [`TASKS.md`](TASKS.md). Verification: [`VALIDATION.md`](VALIDATION.md).
 
@@ -24,14 +24,15 @@ npm run dev                   # web http://localhost:5173  ·  API http://localh
 
 Open <http://localhost:5173>.
 
-**Local fallbacks** (both are refused by the API when running on Vercel):
+**Local fallback** (refused by the API when running on Vercel):
 
 | Without… | What happens locally |
 |---|---|
-| EmailJS keys (`EMAIL_MODE=console`) | The OTP is printed in the API terminal: `[email:console] OTP for anna@example.de: 482913` |
-| Stripe keys (`STRIPE_SECRET_KEY` empty) | A mock payment form styled like the design appears. `4242 4242 4242 4242` succeeds, `4000 0000 0000 0002` is declined. Card data never leaves the browser. |
+| Gmail credentials (`EMAIL_MODE=console`) | The OTP is printed in the API terminal: `[email:console] OTP for anna@example.de: 482913` |
 
-To use **real Stripe test mode** locally, set `STRIPE_SECRET_KEY=sk_test_…` and `VITE_STRIPE_PUBLISHABLE_KEY=pk_test_…` and restart `npm run dev`. For **real OTP emails**, set `EMAIL_MODE=emailjs` and the four `EMAILJS_*` values.
+**Checkout** is always a demo card form: `4242 4242 4242 4242` succeeds, `4000 0000 0000 0002` is declined, card data never leaves the browser, and the server only prices the order (`POST /api/checkout/quote`).
+
+For **real OTP emails**, set `EMAIL_MODE=gmail`, `GMAIL_USER` and `GMAIL_APP_PASSWORD` (see *Gmail setup* below) and restart the API.
 
 **Fallback demo account** (created by `npm run seed`): `demo@ebookstore.test` / `demo-reader-2026` (configurable with `DEMO_USER_EMAIL` / `DEMO_USER_PASSWORD`).
 
@@ -44,7 +45,7 @@ To use **real Stripe test mode** locally, set `STRIPE_SECRET_KEY=sk_test_…` an
 | `npm run typecheck` / `npm run lint` | TypeScript (app, API, tests) / ESLint |
 | `npm test` | Vitest: unit tests + API integration tests (needs MongoDB on :27018; uses a throwaway `ebookstore_test` DB) |
 | `npm run dev:e2e` then `npm run test:e2e` | Playwright: the full demo journey on desktop (1280 px) and mobile (375 px) |
-| `npm run seed` | Upserts `data/books.json` (+ demo user). Safe to re-run |
+| `npm run seed` | Upserts the real books in `data/books.json`, removes any other book (+ demo user). Safe to re-run |
 | `npm run db:up` | Starts/creates the local MongoDB container |
 
 > Playwright needs Chromium's system libraries. If they are missing on your machine (e.g. WSL), run it in the official image:
@@ -58,17 +59,19 @@ See [`.env.example`](.env.example).
 |---|---|---|
 | `MONGODB_URI` | API | Atlas URI in production |
 | `JWT_SECRET` | API | ≥ 16 chars; e.g. `openssl rand -hex 32` |
-| `STRIPE_SECRET_KEY` | API | `sk_test_…` only; `sk_live_` is rejected at startup. Required on Vercel |
-| `VITE_STRIPE_PUBLISHABLE_KEY` | Browser (build time) | `pk_test_…` — the only value exposed to the browser |
-| `EMAIL_MODE` | API | `emailjs` (default) or `console` (local only) |
-| `EMAILJS_SERVICE_ID`, `EMAILJS_TEMPLATE_ID`, `EMAILJS_PUBLIC_KEY`, `EMAILJS_PRIVATE_KEY` | API | Required when `EMAIL_MODE=emailjs` |
+| `EMAIL_MODE` | API | `gmail` (default) or `console` (local only) |
+| `GMAIL_USER`, `GMAIL_APP_PASSWORD` | API | Required when `EMAIL_MODE=gmail` |
 | `DEMO_USER_EMAIL`, `DEMO_USER_PASSWORD` | Seed script | Optional fallback login |
 
 The API validates all of this at startup (`server/env.ts`) and fails fast with a readable message.
 
-### EmailJS template
+### Gmail setup
 
-Create a template whose **To Email** is `{{to_email}}` and whose body uses `{{otp}}` (and optionally `{{expires_in_minutes}}`), e.g. *"Your E-Bookstore Pro code is {{otp}}. It expires in {{expires_in_minutes}} minutes."* In EmailJS → Account → Security, enable **"Allow EmailJS API for non-browser applications"** and use the **private key** as `EMAILJS_PRIVATE_KEY`.
+1. On the Google account that will send the codes, turn on **2-Step Verification**.
+2. Create an **App Password** at <https://myaccount.google.com/apppasswords> (16 characters; spaces are ignored).
+3. Set `EMAIL_MODE=gmail`, `GMAIL_USER=<that address>` and `GMAIL_APP_PASSWORD=<the app password>`, then restart the API.
+
+The email text lives in `server/services/email.ts`. Gmail allows about 500 emails a day, which is plenty for a demo. If sending fails, the API terminal prints `[email] Gmail SMTP failed: …` (e.g. `Invalid login` = wrong App Password).
 
 ## Deploying to Vercel
 
@@ -81,7 +84,7 @@ Create a template whose **To Email** is `{{to_email}}` and whose body uses `{{ot
 
 ```
 api/index.ts                 Vercel entry → Express app
-server/                      app.ts, env.ts, db.ts (cached connection), models/, routes/, middleware/, services/ (otp, email, stripe)
+server/                      app.ts, env.ts, db.ts (cached connection), models/, routes/, middleware/, services/ (otp, email)
 src/
   App.tsx                    Providers + routes (RequireAuth guards /cart, /checkout*)
   api/                       Typed fetch wrappers + ApiError
@@ -92,7 +95,7 @@ src/
   features/cart/             cartReducer (pure, tested), CartContext (localStorage per user, pending add), CartPage
   features/checkout/         CheckoutPage (server-priced summary + Payment Element), SuccessPage, mock payments
   lib/                       formatPrice (de-DE EUR), returnTo (open-redirect safe), pendingAdd, storage, covers
-data/books.json              Hand-written catalog (71 books, 20 genres)
+data/books.json              Real books (32): Goodreads' most-read lists of 2025; covers in public/covers/
 scripts/seed.ts              Idempotent seed
 tests/unit, tests/api, tests/e2e
 ```

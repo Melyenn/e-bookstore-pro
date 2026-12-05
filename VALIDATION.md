@@ -1,5 +1,7 @@
 # VALIDATION — E-Bookstore Pro POC
 
+> **Note (2026-12-05):** Stripe has since been removed. Checkout is now always the demo card form (what this report calls "mock payments"), priced by `POST /api/checkout/quote`. Rows below about the real Stripe Payment Element, `VITE_STRIPE_PUBLISHABLE_KEY` and `/checkout/payment-intent` no longer apply.
+
 Validated on 2026-12-05, locally (WSL2, Node 24.19, MongoDB 7 in Docker, Chromium via `mcr.microsoft.com/playwright:v1.49.0-noble`).
 The app ran in local mode: **console OTP** and **mock payments**, because no Stripe, EmailJS, Atlas or Vercel credentials were available in this environment. Everything below that says "verified" was actually executed; anything that depends on those accounts is listed under *Not verified*.
 
@@ -7,7 +9,7 @@ The app ran in local mode: **console OTP** and **mock payments**, because no Str
 
 | Area | Implemented |
 |---|---|
-| Home (from the updated UI design) | Hero with search + "Browse all books", Kafka quote, 20 genre tiles with live counts (8 + "Show all 20 genres" on mobile), Staff picks, "From the German shelf", three promises |
+| Home (from the updated UI design) | Hero with search + "Browse all books", Kafka quote, 20 genre tiles with live counts (8 + "Show all 20 genres" on mobile), Bestsellers (top 6 by sales, links to `/books?bestseller=true`), three promises |
 | Catalog `/books` | 12-per-page grid, typographic genre covers, German EUR prices, 20 scrollable genre chips + All, debounced (300 ms) title/author search in the header, filters + search combined, page reset to 1, URL state (`?q=&genre=&page=`), numbered pagination (desktop) / "Page x of y" (mobile), skeleton loading, empty state with suggestions, error state with Retry, "In cart ✓" state, toast with "View cart" |
 | Auth | Sign-up step 1 (email + password, show/hide, "already has an account → Log in instead?") → step 2 (6 OTP boxes with paste/auto-advance, masked email, "Change email", 5-min expiry countdown, 60-s resend cooldown, attempts-left errors) · Login · Logout · session restore · `returnTo` (open-redirect safe) · context banner naming the book the guest wanted |
 | Cart `/cart` (protected) | Lines with thumb cover, quantity stepper (1–10), Remove, live subtotal/total, sticky summary, empty-cart screen with genre tiles; persisted per user in `localStorage` (`cart:<userId>`) |
@@ -23,7 +25,7 @@ Legend: ✅ verified by an executed test · 🟡 implemented, verified locally o
 ### 7.1 Authentication
 | Criterion | Status | Evidence |
 |---|---|---|
-| Send OTP → 6-digit code arrives by email within ~30 s | 🟡 | Code generated, hashed, stored, sent via `sendOtpEmail`; in console mode logged. Real EmailJS delivery ⛔ not tested |
+| Send OTP → 6-digit code arrives by email within ~30 s | 🟡 | Code generated, hashed, stored, sent via `sendOtpEmail`; in console mode logged. Real Gmail delivery ⛔ not tested |
 | OTP request made by backend; no private key / OTP in frontend or responses | ✅ | API test asserts the response doesn't contain the code; only `VITE_STRIPE_PUBLISHABLE_KEY` is exposed to the bundle |
 | Right code → account created + logged in | ✅ | API test + E2E (desktop & mobile) |
 | Wrong/expired code → error, no account; after N failures a new code is needed | ✅ | API tests: `OTP_INVALID` (attemptsLeft), `OTP_EXPIRED`, `OTP_TOO_MANY_ATTEMPTS` after 5; E2E shows "Incorrect code. 4 attempts left." |
@@ -129,7 +131,7 @@ Screens were rendered with Playwright and compared side by side with the design 
 
 ## 6. Known limitations and remaining issues
 
-- **Not verified against real services:** Stripe test payments (PaymentIntent creation, Payment Element rendering, dashboard amount), EmailJS delivery, MongoDB Atlas, and the Vercel deployment (routing of `/api/*` through `api/index.ts`). These need the owner's accounts; follow README → *Deploying to Vercel*, then re-run the demo scenario on the public URL.
+- **Not verified against real services:** Stripe test payments (PaymentIntent creation, Payment Element rendering, dashboard amount), Gmail delivery, MongoDB Atlas, and the Vercel deployment (routing of `/api/*` through `api/index.ts`). These need the owner's accounts; follow README → *Deploying to Vercel*, then re-run the demo scenario on the public URL.
 - The real Stripe Payment Element is themed with the design tokens but was not visually checked (it loads from Stripe).
 - No rate limiting beyond the per-email OTP cooldown and attempt limit (as in DESIGN §8). No webhooks, orders or confirmation emails (out of scope).
 - JWT logout only clears the cookie (no server-side revocation), as designed.

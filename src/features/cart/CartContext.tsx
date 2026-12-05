@@ -20,11 +20,14 @@ interface CartValue {
   subtotalCents: number;
   /** True once the logged-in user's cart has been read from storage. */
   ready: boolean;
-  add: (book: Book) => void;
+  /** Adds one copy; `silent` skips the "Added to cart" toast (e.g. Buy now goes straight to checkout). */
+  add: (book: Book, opts?: { silent?: boolean }) => void;
   setQuantity: (bookId: number, quantity: number) => void;
   remove: (bookId: number) => void;
   clear: () => void;
   has: (bookId: number) => boolean;
+  /** Copies of this book in the cart (0 if none). */
+  quantityOf: (bookId: number) => number;
 }
 
 const CartContext = createContext<CartValue | null>(null);
@@ -72,12 +75,15 @@ export function CartProvider({ children }: { children: ReactNode }) {
   }, [items, owner, user]);
 
   const add = useCallback(
-    (book: Book) => {
+    (book: Book, opts?: { silent?: boolean }) => {
       dispatch({ type: 'add', book });
-      toast({ message: `Added '${book.title}' to your cart`, action: { label: 'View cart', to: '/cart' } });
+      if (!opts?.silent) toast({ message: `Added '${book.title}' to your cart`, action: { label: 'View cart', to: '/cart' } });
     },
     [toast],
   );
+
+  const setQuantity = useCallback((bookId: number, quantity: number) => dispatch({ type: 'setQuantity', bookId, quantity }), []);
+  const remove = useCallback((bookId: number) => dispatch({ type: 'remove', bookId }), []);
 
   const value = useMemo<CartValue>(
     () => ({
@@ -86,12 +92,13 @@ export function CartProvider({ children }: { children: ReactNode }) {
       subtotalCents: cartSubtotalCents(items),
       ready: Boolean(user && owner === user.id),
       add,
-      setQuantity: (bookId, quantity) => dispatch({ type: 'setQuantity', bookId, quantity }),
-      remove: (bookId) => dispatch({ type: 'remove', bookId }),
+      setQuantity,
+      remove,
       clear: () => dispatch({ type: 'clear' }),
       has: (bookId) => items.some((i) => i.bookId === bookId),
+      quantityOf: (bookId) => items.find((i) => i.bookId === bookId)?.quantity ?? 0,
     }),
-    [items, add, user, owner],
+    [items, add, setQuantity, remove, user, owner],
   );
 
   return <CartContext.Provider value={value}>{children}</CartContext.Provider>;

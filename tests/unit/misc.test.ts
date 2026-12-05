@@ -28,9 +28,9 @@ describe('pageList', () => {
   });
 });
 
-describe('mock card (local payments)', () => {
+describe('demo card form', () => {
   const now = new Date('2026-12-05');
-  it('mirrors Stripe test cards', () => {
+  it('accepts the success test card and declines the decline card', () => {
     expect(luhnValid('4242424242424242')).toBe(true);
     expect(mockCharge('4242 4242 4242 4242', '12 / 30', '123', now)).toEqual({ ok: true });
     expect(mockCharge('4000 0000 0000 0002', '12 / 30', '123', now)).toMatchObject({ ok: false, message: expect.stringContaining('declined') });
@@ -47,5 +47,23 @@ describe('surname', () => {
     expect(surname('Ursula K. Le Guin')).toBe('Le Guin');
     expect(surname('Johann Wolfgang von Goethe')).toBe('von Goethe');
     expect(surname('J.R.R. Tolkien')).toBe('Tolkien');
+  });
+});
+
+import { bookPath, parseBookId } from '../../src/lib/bookPath';
+
+describe('bookPath / parseBookId', () => {
+  it('builds readable URLs and reads the id back', () => {
+    expect(bookPath({ id: 13, title: 'The Hobbit' })).toBe('/books/13-the-hobbit');
+    expect(bookPath({ id: 8, title: 'Jane Eyre' })).toBe('/books/8-jane-eyre');
+    expect(bookPath({ id: 66, title: 'Duino Elegies' })).toBe('/books/66-duino-elegies');
+    expect(bookPath({ id: 52, title: 'Thinking, Fast and Slow' })).toBe('/books/52-thinking-fast-and-slow');
+    expect(bookPath({ id: 1, title: 'Café Über' })).toBe('/books/1-cafe-uber');
+    expect(parseBookId('13-the-hobbit')).toBe(13);
+    expect(parseBookId('13')).toBe(13);
+    expect(parseBookId('abc')).toBeNull();
+    expect(parseBookId('0')).toBeNull();
+    expect(parseBookId('13abc')).toBeNull();
+    expect(parseBookId(undefined)).toBeNull();
   });
 });

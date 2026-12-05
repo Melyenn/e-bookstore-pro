@@ -1,5 +1,6 @@
 import type { ReactNode } from 'react';
 import { BookCover } from '../../components/BookCover';
+import { COVERS } from '../../lib/realCovers';
 import { CoverFan } from '../../components/CoverFan';
 import { card } from '../../components/ui';
 import { pendingAdd } from '../../lib/pendingAdd';
@@ -19,11 +20,7 @@ export function AuthLayout({ tagline, bannerVerb, children }: { tagline: string;
         >
           <CoverFan
             tight
-            books={[
-              { title: 'Meditations', author: 'Marcus Aurelius', category: 'Philosophy', tone: 'phil' },
-              { title: 'Faust', author: 'Goethe', category: 'German Lit', tone: 'essays' },
-              { title: 'The Hobbit', author: 'Tolkien', category: 'Fantasy', tone: 'fiction' },
-            ]}
+            books={[COVERS.atmosphere, COVERS.onyxStorm, COVERS.greatBig]}
           />
           <p className="font-headline text-headline-md text-light-on-surface max-w-sm text-balance">{tagline}</p>
         </aside>

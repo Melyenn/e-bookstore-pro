@@ -9,6 +9,7 @@ import { AuthProvider } from './features/auth/AuthContext';
 import { LoginPage } from './features/auth/LoginPage';
 import { RequireAuth } from './features/auth/RequireAuth';
 import { SignupPage } from './features/auth/SignupPage';
+import { BookDetailPage } from './features/book/BookDetailPage';
 import { CartProvider } from './features/cart/CartContext';
 import { CartPage } from './features/cart/CartPage';
 import { CatalogPage } from './features/catalog/CatalogPage';
@@ -38,6 +39,7 @@ export function App() {
                   <Route element={<Layout />}>
                     <Route index element={<HomePage />} />
                     <Route path="books" element={<CatalogPage />} />
+                    <Route path="books/:bookId" element={<BookDetailPage />} />
                     <Route path="login" element={<LoginPage />} />
                     <Route path="signup" element={<SignupPage />} />
                     <Route path="cart" element={<RequireAuth><CartPage /></RequireAuth>} />

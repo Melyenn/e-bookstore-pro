@@ -1,6 +1,7 @@
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
 import { BookCover } from '../../components/BookCover';
+import { COVERS } from '../../lib/realCovers';
 import { CoverFan } from '../../components/CoverFan';
 import { Icon } from '../../components/Icon';
 import { StepIndicator } from '../../components/StepIndicator';
@@ -18,11 +19,7 @@ export function SuccessPage() {
       <StepIndicator current={3} />
       <section className="max-w-xl w-full flex flex-col items-center text-center gap-gutter-lg" aria-labelledby="success-heading">
         <CoverFan
-          books={[
-            { title: 'Siddhartha', author: 'Hermann Hesse', category: 'Classics', tone: 'arch' },
-            { title: 'The Hobbit', author: 'J.R.R. Tolkien', category: 'Fantasy', tone: 'fiction' },
-            { title: 'Neverending Story', author: 'Michael Ende', category: 'Fantasy', tone: 'poetry' },
-          ]}
+          books={[COVERS.sunrise, COVERS.fourthWing, COVERS.greatBig]}
         >
           <div className="absolute -bottom-1 z-20 w-12 h-12 rounded-full bg-light-primary text-light-on-primary flex items-center justify-center shadow-md border-2 border-light-surface">
             <Icon name="check" />
@@ -41,7 +38,7 @@ export function SuccessPage() {
             <ul aria-label="Books in your order" className="divide-y divide-light-outline-variant">
               {order.lines.map((l) => (
                 <li key={l.bookId} className="py-gutter-md flex items-center gap-gutter-md">
-                  <BookCover book={{ id: l.bookId, title: l.title, author: l.author, category: l.category }} size="thumb" />
+                  <BookCover book={{ id: l.bookId, title: l.title, author: l.author, category: l.category, coverImage: l.coverImage }} size="thumb" />
                   <span className="font-headline text-headline-sm md:text-headline-md text-light-on-surface flex-1">{l.title}</span>
                   {l.quantity > 1 && <span className="font-label text-label-md text-light-on-surface-variant tabular-nums">× {l.quantity}</span>}
                 </li>
@@ -49,7 +46,7 @@ export function SuccessPage() {
             </ul>
           </div>
         )}
-        {order?.paymentIntentId && <p className="font-mono text-mono-md text-light-on-surface-variant">Payment reference: {order.paymentIntentId}</p>}
+        {order?.reference && <p className="font-mono text-mono-md text-light-on-surface-variant">Order reference: {order.reference}</p>}
         <div className="flex flex-col items-center gap-gutter-sm">
           <Link to="/books" className={`${btn.primary} px-8`}>
             Continue browsing

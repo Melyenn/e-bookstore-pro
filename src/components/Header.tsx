@@ -31,7 +31,7 @@ export function Header() {
   return (
     <>
       <header className="border-b border-light-outline-variant bg-light-surface md:sticky md:top-0 z-30">
-        <div className="max-w-page mx-auto px-gutter-md md:px-gutter-xl py-gutter-xs md:py-0 md:min-h-header flex items-center justify-between gap-gutter-sm md:gap-gutter-lg">
+        <div className="max-w-wide mx-auto px-gutter-md md:px-gutter-xl py-gutter-xs md:py-0 md:min-h-header flex items-center justify-between gap-gutter-sm md:gap-gutter-lg">
           <Link
             to="/"
             className={`inline-flex items-center min-h-11 md:min-h-control px-1 rounded-sm font-headline text-headline-md text-light-on-surface hover:text-light-primary shrink-0 ${focusRing}`}
@@ -111,7 +111,7 @@ export function Header() {
       </header>
 
       {search.onCatalog && (
-        <div className="md:hidden sticky top-0 z-20 bg-light-surface border-b border-light-outline-variant px-gutter-md py-gutter-sm">
+        <div className="md:hidden sticky top-0 z-20 h-mobile-search flex items-center bg-light-surface border-b border-light-outline-variant px-gutter-md">
           <SearchField id="mobile-search" value={search.text} onChange={search.onChange} onSubmit={search.onSubmit} inputClassName="min-h-11" />
         </div>
       )}

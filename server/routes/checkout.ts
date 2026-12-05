@@ -1,10 +1,8 @@
 import { Router } from 'express';
 import { z } from 'zod';
-import { getEnv } from '../env';
 import { AppError } from '../errors';
 import { Book } from '../models/Book';
 import { requireAuth } from '../middleware/requireAuth';
-import { createPaymentIntent } from '../services/stripe';
 import { asyncHandler } from './asyncHandler';
 
 export const checkoutRouter = Router();
@@ -21,11 +19,11 @@ const body = z.object({
 });
 
 /**
- * POST /api/checkout/payment-intent
- * The amount is computed here from database prices; anything else the client sends is ignored.
+ * POST /api/checkout/quote → the order the reader is about to pay for, priced here from the
+ * database (anything else the client sends is ignored). Payment itself is simulated on the client.
  */
 checkoutRouter.post(
-  '/checkout/payment-intent',
+  '/checkout/quote',
   requireAuth,
   asyncHandler(async (req, res) => {
     const parsed = body.safeParse(req.body);
@@ -50,11 +48,9 @@ checkoutRouter.post(
 
     const lines = ids.map((id) => {
       const b = books.find((x) => x.id === id)!;
-      return { bookId: id, title: b.title, author: b.author, category: b.category, unitPriceCents: b.priceCents, quantity: quantities.get(id)! };
+      return { bookId: id, title: b.title, author: b.author, category: b.category, coverImage: b.coverImage ?? null, unitPriceCents: b.priceCents, quantity: quantities.get(id)! };
     });
     const amountCents = lines.reduce((sum, l) => sum + l.unitPriceCents * l.quantity, 0);
-    const clientSecret = await createPaymentIntent(amountCents, req.user!.id);
-
-    res.json({ clientSecret, amountCents, currency: 'EUR', lines, mode: getEnv().paymentMode });
+    res.json({ amountCents, currency: 'EUR', lines });
   }),
 );

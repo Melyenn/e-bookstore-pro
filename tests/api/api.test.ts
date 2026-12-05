@@ -9,7 +9,6 @@ import mongoose from 'mongoose';
 process.env.MONGODB_URI = process.env.TEST_MONGODB_URI ?? 'mongodb://localhost:27018/ebookstore_test';
 process.env.JWT_SECRET = 'test-secret-at-least-16-chars';
 process.env.EMAIL_MODE = 'console';
-process.env.STRIPE_SECRET_KEY = '';
 delete process.env.VERCEL;
 delete process.env.EMAIL_CONSOLE_FILE;
 
@@ -38,16 +37,17 @@ beforeEach(async () => {
 });
 
 describe('catalog', () => {
-  it('lists 20 genres with ≥ 3 books each', async () => {
+  it('lists only genres that have books, with counts', async () => {
     const res = await request(app).get('/api/genres').expect(200);
-    expect(res.body.items).toHaveLength(20);
-    for (const g of res.body.items) expect(res.body.counts[g]).toBeGreaterThanOrEqual(3);
+    expect(res.body.items).toHaveLength(12);
+    for (const g of res.body.items) expect(res.body.counts[g]).toBeGreaterThanOrEqual(1);
+    expect(res.body.items).not.toContain('Poetry'); // no real books there yet
   });
 
   it('paginates 12 per page, sorted by title', async () => {
     const p1 = await request(app).get('/api/books').expect(200);
     expect(p1.body.items).toHaveLength(12);
-    expect(p1.body.total).toBeGreaterThanOrEqual(60);
+    expect(p1.body.total).toBe(32);
     expect(p1.body.totalPages).toBe(Math.ceil(p1.body.total / 12));
     const p2 = await request(app).get('/api/books?page=2').expect(200);
     expect(p2.body.items[0].id).not.toBe(p1.body.items[0].id);
@@ -58,15 +58,96 @@ describe('catalog', () => {
   });
 
   it('searches title or author, case-insensitively, combined with genre', async () => {
-    const byTitle = await request(app).get('/api/books?q=hOBb').expect(200);
-    expect(byTitle.body.items.map((b: { title: string }) => b.title)).toEqual(['The Hobbit']);
-    const byAuthor = await request(app).get('/api/books?q=goethe').expect(200);
-    expect(byAuthor.body.total).toBe(2);
-    const both = await request(app).get('/api/books?q=goethe&genre=Travel').expect(200);
-    expect(both.body.items.map((b: { title: string }) => b.title)).toEqual(['Italian Journey']);
+    const byTitle = await request(app).get('/api/books?q=fOURth').expect(200);
+    expect(byTitle.body.items.map((b: { title: string }) => b.title)).toEqual(['Fourth Wing']);
+    const byAuthor = await request(app).get('/api/books?q=yarros').expect(200);
+    expect(byAuthor.body.total).toBe(3);
+    const both = await request(app).get('/api/books?q=the&genre=History').expect(200);
+    expect(both.body.items.map((b: { title: string }) => b.title)).toEqual(['The Wager']);
     const none = await request(app).get('/api/books?q=dragonz').expect(200);
     expect(none.body.total).toBe(0);
     await request(app).get('/api/books?q=(').expect(200); // regex characters are escaped
+  });
+
+  it('limits the search to title or author with `in`', async () => {
+    const titles = (r: { body: { items: { title: string }[] } }) => r.body.items.map((b) => b.title);
+    // "Henry" appears only in an author name (Emily Henry), never in a title.
+    expect((await request(app).get('/api/books?q=henry&in=title').expect(200)).body.total).toBe(0);
+    expect(titles(await request(app).get('/api/books?q=henry&in=author').expect(200))).toEqual(['Funny Story', 'Great Big Beautiful Life']);
+    // "James" is both a title (Percival Everett) and an author (James Clear).
+    expect(titles(await request(app).get('/api/books?q=james&in=title').expect(200))).toEqual(['James']);
+    expect(titles(await request(app).get('/api/books?q=james&in=author').expect(200))).toEqual(['Atomic Habits']);
+    await request(app).get('/api/books?q=x&in=isbn').expect(400);
+  });
+
+  it('matches any of several genres', async () => {
+    const one = await request(app).get('/api/books?genre=Fantasy').expect(200);
+    const two = await request(app).get('/api/books?genre=Fantasy,Horror&limit=24').expect(200);
+    const horror = await request(app).get('/api/books?genre=Horror').expect(200);
+    expect(two.body.total).toBe(one.body.total + horror.body.total);
+    expect(new Set(two.body.items.map((b: { category: string }) => b.category))).toEqual(new Set(['Fantasy', 'Horror']));
+    await request(app).get('/api/books?genre=Fantasy,Cookbooks').expect(400);
+  });
+
+  it('filters by publication year, price, rating and bestseller; sorts', async () => {
+    const old = await request(app).get('/api/books?yearTo=2019&limit=24').expect(200);
+    expect(old.body.items.map((b: { title: string }) => b.title)).toEqual(['A Court of Thorns and Roses', 'Atomic Habits', 'Red Rising', 'The Hunger Games', 'The Silent Patient']);
+    const span = await request(app).get('/api/books?yearFrom=2025&yearTo=2025&limit=24').expect(200);
+    for (const b of span.body.items) expect(b.publishedYear).toBe(2025);
+
+    const cheap = await request(app).get('/api/books?priceMax=9.99&limit=24').expect(200);
+    for (const b of cheap.body.items) expect(b.priceCents).toBeLessThanOrEqual(999);
+    const mid = await request(app).get('/api/books?priceMin=10&priceMax=15&limit=24').expect(200);
+    for (const b of mid.body.items) expect(b.priceCents).toBeGreaterThanOrEqual(1000);
+
+    const rated = await request(app).get('/api/books?minRating=4.5&limit=24').expect(200);
+    for (const b of rated.body.items) expect(b.rating).toBeGreaterThanOrEqual(4.5);
+    const best = await request(app).get('/api/books?bestseller=true&limit=24').expect(200);
+    expect(best.body.total).toBe(12); // Goodreads' overall top 12
+    for (const b of best.body.items) expect(b.bestseller).toBe(true);
+
+    const byPrice = await request(app).get('/api/books?sort=price_desc').expect(200);
+    const prices = byPrice.body.items.map((b: { priceCents: number }) => b.priceCents);
+    expect(prices).toEqual([...prices].sort((a, b) => b - a));
+    const newest = await request(app).get('/api/books?sort=year_desc').expect(200);
+    const years = newest.body.items.map((b: { publishedYear: number }) => b.publishedYear);
+    expect(years).toEqual([...years].sort((a, b) => b - a));
+    const popular = await request(app).get('/api/books?sort=popular&limit=3').expect(200);
+    expect(popular.body.items.map((b: { title: string }) => b.title)).toEqual(['Onyx Storm', 'Sunrise on the Reaping', 'Fourth Wing']);
+
+    await request(app).get('/api/books?yearFrom=2000&yearTo=1900').expect(400);
+    await request(app).get('/api/books?priceMin=20&priceMax=5').expect(400);
+    await request(app).get('/api/books?minRating=9').expect(400);
+    await request(app).get('/api/books?sort=random').expect(400);
+  });
+
+  it('returns one book with description, other books by the author and related books', async () => {
+    const res = await request(app).get('/api/books/74').expect(200); // Fourth Wing
+    expect(res.body.book).toMatchObject({
+      id: 74,
+      title: 'Fourth Wing',
+      author: 'Rebecca Yarros',
+      category: 'Fantasy',
+      publishedDate: '2023-05-02',
+      publisher: 'Entangled: Red Tower Books',
+      goodreadsList: 'Overall',
+      goodreadsRank: 3,
+      coverImage: '/covers/74-fourth-wing.jpg',
+    });
+    expect(res.body.book.description.length).toBeGreaterThan(20);
+    expect(res.body.byAuthor.map((b: { title: string }) => b.title)).toEqual(['Onyx Storm', 'Iron Flame']);
+    expect(res.body.related.length).toBeGreaterThan(0);
+    for (const b of res.body.related) {
+      expect(b.category).toBe('Fantasy');
+      expect(b.author).not.toBe('Rebecca Yarros');
+      expect(b.description).toBeUndefined(); // list shape only
+    }
+    const missing = await request(app).get('/api/books/9999').expect(404);
+    expect(missing.body.error.code).toBe('BOOK_NOT_FOUND');
+    await request(app).get('/api/books/abc').expect(400);
+    // List responses stay lean.
+    const list = await request(app).get('/api/books?limit=1').expect(200);
+    expect(list.body.items[0].description).toBeUndefined();
   });
 
   it('rejects unknown genres and bad params', async () => {
@@ -154,32 +235,64 @@ describe('login, me, logout', () => {
 
 describe('checkout', () => {
   it('requires login', async () => {
-    await request(app).post('/api/checkout/payment-intent').send({ items: [{ bookId: 13, quantity: 1 }] }).expect(401);
+    await request(app).post('/api/checkout/quote').send({ items: [{ bookId: 74, quantity: 1 }] }).expect(401);
   });
 
   it('prices on the server and ignores client prices', async () => {
     const agent = await loggedInAgent();
     const res = await agent
-      .post('/api/checkout/payment-intent')
-      .send({ items: [{ bookId: 13, quantity: 2, priceCents: 1 }, { bookId: 14, quantity: 1, amountCents: 1 }], amountCents: 5 })
+      .post('/api/checkout/quote')
+      .send({ items: [{ bookId: 74, quantity: 2, priceCents: 1 }, { bookId: 72, quantity: 1, amountCents: 1 }], amountCents: 5 })
       .expect(200);
-    expect(res.body.amountCents).toBe(2 * 1299 + 1399);
+    expect(res.body.amountCents).toBe(2 * 1299 + 1499);
     expect(res.body.currency).toBe('EUR');
     expect(res.body.lines).toHaveLength(2);
-    expect(res.body.clientSecret).toBeTruthy();
+    expect(res.body).not.toHaveProperty('clientSecret'); // no payment provider
   });
 
   it('validates the cart', async () => {
     const agent = await loggedInAgent();
-    expect((await agent.post('/api/checkout/payment-intent').send({ items: [] }).expect(400)).body.error.code).toBe('CART_EMPTY');
-    expect((await agent.post('/api/checkout/payment-intent').send({ items: [{ bookId: 13, quantity: 11 }] }).expect(400)).body.error.code).toBe('VALIDATION_ERROR');
-    const nf = await agent.post('/api/checkout/payment-intent').send({ items: [{ bookId: 9999, quantity: 1 }] }).expect(400);
+    expect((await agent.post('/api/checkout/quote').send({ items: [] }).expect(400)).body.error.code).toBe('CART_EMPTY');
+    expect((await agent.post('/api/checkout/quote').send({ items: [{ bookId: 74, quantity: 11 }] }).expect(400)).body.error.code).toBe('VALIDATION_ERROR');
+    const nf = await agent.post('/api/checkout/quote').send({ items: [{ bookId: 9999, quantity: 1 }] }).expect(400);
     expect(nf.body.error).toMatchObject({ code: 'BOOK_NOT_FOUND', details: { bookIds: [9999] } });
     // duplicate lines can't sneak past the per-book limit
-    await agent.post('/api/checkout/payment-intent').send({ items: [{ bookId: 13, quantity: 6 }, { bookId: 13, quantity: 6 }] }).expect(400);
+    await agent.post('/api/checkout/quote').send({ items: [{ bookId: 74, quantity: 6 }, { bookId: 74, quantity: 6 }] }).expect(400);
   });
 
   it('rejects non-JSON POSTs (CSRF hardening)', async () => {
     await request(app).post('/api/auth/login').type('form').send('email=a@test.de&password=x').expect(415);
+  });
+});
+
+describe('ratings', () => {
+  it('lets a logged-in reader rate a book once (again = change); the average comes only from readers', async () => {
+    await request(app).put('/api/books/74/rating').send({ stars: 5 }).expect(401);
+
+    const before = (await request(app).get('/api/books/74').expect(200)).body;
+    expect(before.myRating).toBeNull();
+
+    const agent = await loggedInAgent();
+    const first = await agent.put('/api/books/74/rating').send({ stars: 5 }).expect(200);
+    expect(first.body).toMatchObject({ myRating: 5, ratingCount: before.book.ratingCount + 1 });
+
+    const again = await agent.put('/api/books/74/rating').send({ stars: 1 }).expect(200);
+    expect(again.body).toMatchObject({ myRating: 1, ratingCount: before.book.ratingCount + 1 }); // replaced, not added
+
+    const mine = (await agent.get('/api/books/74').expect(200)).body;
+    expect(mine.myRating).toBe(1);
+    expect(mine.book.ratingCount).toBe(before.book.ratingCount + 1);
+    // Only readers' ratings count: one reader, 1 star.
+    expect(before.book.ratingCount).toBe(0);
+    expect(mine.book.rating).toBe(1);
+
+    // Guests still see no personal rating, and the response is never shared-cached.
+    const guest = await request(app).get('/api/books/74').expect(200);
+    expect(guest.body.myRating).toBeNull();
+    expect(guest.headers['cache-control']).toContain('private');
+
+    await agent.put('/api/books/74/rating').send({ stars: 6 }).expect(400);
+    await agent.put('/api/books/74/rating').send({ stars: 2.5 }).expect(400);
+    await agent.put('/api/books/9999/rating').send({ stars: 3 }).expect(404);
   });
 });

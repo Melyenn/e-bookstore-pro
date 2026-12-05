@@ -1,7 +1,7 @@
 /**
- * Local-only payment simulator, used when no Stripe test keys are configured (never on Vercel:
- * the API refuses to start there without STRIPE_SECRET_KEY). It mirrors Stripe's test cards so
- * the demo script can be rehearsed offline. Card data stays in the browser.
+ * Demo payment simulator: no payment provider is connected and no money moves. It accepts the
+ * well-known test card 4242 4242 4242 4242 and declines 4000 0000 0000 0002, so both outcomes can
+ * be shown. Card data never leaves the browser.
  */
 export type MockResult = { ok: true } | { ok: false; field?: 'number' | 'expiry' | 'cvc'; message: string };
 

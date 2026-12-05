@@ -3,9 +3,40 @@ export interface Book {
   title: string;
   author: string;
   category: string;
+  publishedYear: number;
+  rating: number;
+  ratingCount: number;
+  bestseller: boolean;
+  /** Goodreads 2025 most-read list ("Overall" = top 12, or a genre list) and position in it. */
+  goodreadsList: string | null;
+  goodreadsRank: number | null;
   priceCents: number;
   currency: 'EUR';
   coverImage: string | null;
+}
+
+/** Book page: the list fields plus a short description. */
+export interface BookDetail extends Book {
+  description: string;
+  /** YYYY-MM-DD when known. */
+  publishedDate: string | null;
+  publisher: string | null;
+}
+
+export interface BookDetailResponse {
+  book: BookDetail;
+  /** The logged-in reader's own stars for this book, or null. */
+  myRating: number | null;
+  /** Other books by the same author. */
+  byAuthor: Book[];
+  /** Other popular books in the same genre. */
+  related: Book[];
+}
+
+export interface RateBookResponse {
+  myRating: number;
+  rating: number;
+  ratingCount: number;
 }
 
 export interface BooksPage {
@@ -26,19 +57,19 @@ export interface User {
   email: string;
 }
 
-export interface PaymentIntentLine {
+export interface CheckoutLine {
   bookId: number;
   title: string;
   author: string;
   category: string;
+  coverImage: string | null;
   unitPriceCents: number;
   quantity: number;
 }
 
-export interface PaymentIntentResponse {
-  clientSecret: string;
+/** The order about to be paid for, priced by the server. */
+export interface CheckoutQuote {
   amountCents: number;
   currency: 'EUR';
-  lines: PaymentIntentLine[];
-  mode: 'stripe' | 'mock';
+  lines: CheckoutLine[];
 }

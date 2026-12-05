@@ -28,3 +28,20 @@ export function useAddToCart() {
     [status, cart, navigate, location.pathname, location.search],
   );
 }
+
+/**
+ * "Buy now": go straight to checkout for this one book (`/checkout?buy=<id>`), without adding it
+ * to the cart or paying for the rest of the cart. Guests sign up first and land on that checkout.
+ */
+export function useBuyNow() {
+  const { status } = useAuth();
+  const navigate = useNavigate();
+
+  return useCallback(
+    (book: Book) => {
+      const to = `/checkout?buy=${book.id}`;
+      navigate(status === 'authenticated' ? to : withReturnTo('/signup', to));
+    },
+    [status, navigate],
+  );
+}
