@@ -75,12 +75,15 @@ test('guest browses, signs up with OTP, fills the cart and pays', async ({ page 
   await genreBox(page, 'Horror').uncheck();
   await closeFilters(page);
   await expect(catalogGrid(page).getByRole('article')).toHaveCount(FANTASY_COUNT);
+  await expect(page.getByText(`${FANTASY_COUNT} results`, { exact: true })).toBeVisible();
   await searchBox(page).fill('WING');
   await expect(catalogGrid(page).getByRole('article')).toHaveCount(1);
+  await expect(page.getByText('1 result', { exact: true })).toBeVisible();
   await expect(page).toHaveURL(/q=WING/);
   await page.getByRole('radio', { name: 'Author' }).click();
   await expect(page).toHaveURL(/in=author/);
   await expect(page.getByRole('heading', { name: "No books match 'WING' in Fantasy" })).toBeVisible();
+  await expect(page.getByText('0 results', { exact: true })).toBeVisible();
   await page.getByRole('radio', { name: 'Title' }).click();
   await expect(catalogGrid(page).getByRole('article')).toHaveCount(1);
   await page.getByRole('radio', { name: 'All' }).click();

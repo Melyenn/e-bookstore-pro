@@ -230,8 +230,8 @@ export function CatalogPage() {
     if (!books.isPlaceholderData && totalPages > 0 && page > totalPages) update({ page: String(totalPages) }, { resetPage: false });
   }, [page, totalPages, books.isPlaceholderData, update]);
 
-  const catalogSize = genres.data ? Object.values(genres.data.counts).reduce((a, b) => a + b, 0) : null;
   const data = books.data;
+  const resultTotal = books.isPlaceholderData ? undefined : data?.total;
   const showSkeleton = books.isPending;
   const showError = books.isError && !data;
   const isEmpty = data && data.total === 0;
@@ -255,8 +255,10 @@ export function CatalogPage() {
     <div ref={pageRoot} className="max-w-wide w-full mx-auto px-gutter-md md:px-gutter-xl py-gutter-lg md:pt-section md:pb-section flex flex-col gap-gutter-md md:gap-gutter-lg">
       <div className="flex flex-col gap-gutter-xs md:border-b md:border-light-divider md:pb-gutter-md">
         <h1 className="font-display text-display-lg-mobile md:text-display-lg text-light-on-surface">{q ? `Results for “${q}”` : 'Find your next read'}</h1>
-        <p className="font-body text-body-md text-light-on-surface-variant">
-          {catalogSize} result(s)
+        <p className="font-body text-body-md text-light-on-surface-variant" aria-live="polite">
+          {resultTotal !== undefined
+            ? `${resultTotal} ${resultTotal === 1 ? 'result' : 'results'}`
+            : showError ? 'Could not load results' : 'Loading results…'}
         </p>
       </div>
 
