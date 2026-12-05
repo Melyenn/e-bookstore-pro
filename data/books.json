@@ -1,0 +1,641 @@
+[
+  {
+    "id": 1,
+    "title": "Normal People",
+    "author": "Sally Rooney",
+    "price": 13.99,
+    "currency": "EUR",
+    "category": "Literary Fiction",
+    "cover_image": null
+  },
+  {
+    "id": 2,
+    "title": "The Remains of the Day",
+    "author": "Kazuo Ishiguro",
+    "price": 12.49,
+    "currency": "EUR",
+    "category": "Literary Fiction",
+    "cover_image": null
+  },
+  {
+    "id": 3,
+    "title": "Beloved",
+    "author": "Toni Morrison",
+    "price": 13.5,
+    "currency": "EUR",
+    "category": "Literary Fiction",
+    "cover_image": null
+  },
+  {
+    "id": 4,
+    "title": "Stoner",
+    "author": "John Williams",
+    "price": 11.99,
+    "currency": "EUR",
+    "category": "Literary Fiction",
+    "cover_image": null
+  },
+  {
+    "id": 5,
+    "title": "Pride and Prejudice",
+    "author": "Jane Austen",
+    "price": 7.99,
+    "currency": "EUR",
+    "category": "Classics",
+    "cover_image": null
+  },
+  {
+    "id": 6,
+    "title": "Crime and Punishment",
+    "author": "Fyodor Dostoevsky",
+    "price": 9.49,
+    "currency": "EUR",
+    "category": "Classics",
+    "cover_image": null
+  },
+  {
+    "id": 7,
+    "title": "Moby-Dick",
+    "author": "Herman Melville",
+    "price": 10.99,
+    "currency": "EUR",
+    "category": "Classics",
+    "cover_image": null
+  },
+  {
+    "id": 8,
+    "title": "Jane Eyre",
+    "author": "Charlotte Brontë",
+    "price": 8.49,
+    "currency": "EUR",
+    "category": "Classics",
+    "cover_image": null
+  },
+  {
+    "id": 9,
+    "title": "Dune",
+    "author": "Frank Herbert",
+    "price": 14.99,
+    "currency": "EUR",
+    "category": "Science Fiction",
+    "cover_image": null
+  },
+  {
+    "id": 10,
+    "title": "The Left Hand of Darkness",
+    "author": "Ursula K. Le Guin",
+    "price": 12.99,
+    "currency": "EUR",
+    "category": "Science Fiction",
+    "cover_image": null
+  },
+  {
+    "id": 11,
+    "title": "Foundation",
+    "author": "Isaac Asimov",
+    "price": 11.49,
+    "currency": "EUR",
+    "category": "Science Fiction",
+    "cover_image": null
+  },
+  {
+    "id": 12,
+    "title": "Project Hail Mary",
+    "author": "Andy Weir",
+    "price": 15.99,
+    "currency": "EUR",
+    "category": "Science Fiction",
+    "cover_image": null
+  },
+  {
+    "id": 13,
+    "title": "The Hobbit",
+    "author": "J.R.R. Tolkien",
+    "price": 12.99,
+    "currency": "EUR",
+    "category": "Fantasy",
+    "cover_image": null
+  },
+  {
+    "id": 14,
+    "title": "Piranesi",
+    "author": "Susanna Clarke",
+    "price": 13.99,
+    "currency": "EUR",
+    "category": "Fantasy",
+    "cover_image": null
+  },
+  {
+    "id": 15,
+    "title": "Circe",
+    "author": "Madeline Miller",
+    "price": 14.5,
+    "currency": "EUR",
+    "category": "Fantasy",
+    "cover_image": null
+  },
+  {
+    "id": 16,
+    "title": "A Wizard of Earthsea",
+    "author": "Ursula K. Le Guin",
+    "price": 11.5,
+    "currency": "EUR",
+    "category": "Fantasy",
+    "cover_image": null
+  },
+  {
+    "id": 17,
+    "title": "The Murder of Roger Ackroyd",
+    "author": "Agatha Christie",
+    "price": 9.99,
+    "currency": "EUR",
+    "category": "Mystery & Crime",
+    "cover_image": null
+  },
+  {
+    "id": 18,
+    "title": "The Hound of the Baskervilles",
+    "author": "Arthur Conan Doyle",
+    "price": 6.99,
+    "currency": "EUR",
+    "category": "Mystery & Crime",
+    "cover_image": null
+  },
+  {
+    "id": 19,
+    "title": "The Big Sleep",
+    "author": "Raymond Chandler",
+    "price": 10.49,
+    "currency": "EUR",
+    "category": "Mystery & Crime",
+    "cover_image": null
+  },
+  {
+    "id": 20,
+    "title": "The Name of the Rose",
+    "author": "Umberto Eco",
+    "price": 14.99,
+    "currency": "EUR",
+    "category": "Mystery & Crime",
+    "cover_image": null
+  },
+  {
+    "id": 21,
+    "title": "Gone Girl",
+    "author": "Gillian Flynn",
+    "price": 12.99,
+    "currency": "EUR",
+    "category": "Thriller & Suspense",
+    "cover_image": null
+  },
+  {
+    "id": 22,
+    "title": "The Talented Mr. Ripley",
+    "author": "Patricia Highsmith",
+    "price": 11.49,
+    "currency": "EUR",
+    "category": "Thriller & Suspense",
+    "cover_image": null
+  },
+  {
+    "id": 23,
+    "title": "Rebecca",
+    "author": "Daphne du Maurier",
+    "price": 10.99,
+    "currency": "EUR",
+    "category": "Thriller & Suspense",
+    "cover_image": null
+  },
+  {
+    "id": 24,
+    "title": "Persuasion",
+    "author": "Jane Austen",
+    "price": 7.49,
+    "currency": "EUR",
+    "category": "Romance",
+    "cover_image": null
+  },
+  {
+    "id": 25,
+    "title": "Me Before You",
+    "author": "Jojo Moyes",
+    "price": 11.99,
+    "currency": "EUR",
+    "category": "Romance",
+    "cover_image": null
+  },
+  {
+    "id": 26,
+    "title": "The Notebook",
+    "author": "Nicholas Sparks",
+    "price": 10.99,
+    "currency": "EUR",
+    "category": "Romance",
+    "cover_image": null
+  },
+  {
+    "id": 27,
+    "title": "Wolf Hall",
+    "author": "Hilary Mantel",
+    "price": 15.49,
+    "currency": "EUR",
+    "category": "Historical Fiction",
+    "cover_image": null
+  },
+  {
+    "id": 28,
+    "title": "All the Light We Cannot See",
+    "author": "Anthony Doerr",
+    "price": 13.99,
+    "currency": "EUR",
+    "category": "Historical Fiction",
+    "cover_image": null
+  },
+  {
+    "id": 29,
+    "title": "The Book Thief",
+    "author": "Markus Zusak",
+    "price": 12.49,
+    "currency": "EUR",
+    "category": "Historical Fiction",
+    "cover_image": null
+  },
+  {
+    "id": 30,
+    "title": "The Pillars of the Earth",
+    "author": "Ken Follett",
+    "price": 16.99,
+    "currency": "EUR",
+    "category": "Historical Fiction",
+    "cover_image": null
+  },
+  {
+    "id": 31,
+    "title": "Dracula",
+    "author": "Bram Stoker",
+    "price": 8.99,
+    "currency": "EUR",
+    "category": "Horror",
+    "cover_image": null
+  },
+  {
+    "id": 32,
+    "title": "Frankenstein",
+    "author": "Mary Shelley",
+    "price": 7.99,
+    "currency": "EUR",
+    "category": "Horror",
+    "cover_image": null
+  },
+  {
+    "id": 33,
+    "title": "The Shining",
+    "author": "Stephen King",
+    "price": 13.49,
+    "currency": "EUR",
+    "category": "Horror",
+    "cover_image": null
+  },
+  {
+    "id": 34,
+    "title": "The Neverending Story",
+    "author": "Michael Ende",
+    "price": 14.99,
+    "currency": "EUR",
+    "category": "Young Adult",
+    "cover_image": null
+  },
+  {
+    "id": 35,
+    "title": "The Hunger Games",
+    "author": "Suzanne Collins",
+    "price": 11.99,
+    "currency": "EUR",
+    "category": "Young Adult",
+    "cover_image": null
+  },
+  {
+    "id": 36,
+    "title": "The Fault in Our Stars",
+    "author": "John Green",
+    "price": 10.99,
+    "currency": "EUR",
+    "category": "Young Adult",
+    "cover_image": null
+  },
+  {
+    "id": 37,
+    "title": "Momo",
+    "author": "Michael Ende",
+    "price": 10.49,
+    "currency": "EUR",
+    "category": "Young Adult",
+    "cover_image": null
+  },
+  {
+    "id": 38,
+    "title": "Educated",
+    "author": "Tara Westover",
+    "price": 14.49,
+    "currency": "EUR",
+    "category": "Biography & Memoir",
+    "cover_image": null
+  },
+  {
+    "id": 39,
+    "title": "Becoming",
+    "author": "Michelle Obama",
+    "price": 16.99,
+    "currency": "EUR",
+    "category": "Biography & Memoir",
+    "cover_image": null
+  },
+  {
+    "id": 40,
+    "title": "The Diary of a Young Girl",
+    "author": "Anne Frank",
+    "price": 8.99,
+    "currency": "EUR",
+    "category": "Biography & Memoir",
+    "cover_image": null
+  },
+  {
+    "id": 41,
+    "title": "Sapiens",
+    "author": "Yuval Noah Harari",
+    "price": 16.49,
+    "currency": "EUR",
+    "category": "History",
+    "cover_image": null
+  },
+  {
+    "id": 42,
+    "title": "The Guns of August",
+    "author": "Barbara W. Tuchman",
+    "price": 14.99,
+    "currency": "EUR",
+    "category": "History",
+    "cover_image": null
+  },
+  {
+    "id": 43,
+    "title": "SPQR",
+    "author": "Mary Beard",
+    "price": 15.99,
+    "currency": "EUR",
+    "category": "History",
+    "cover_image": null
+  },
+  {
+    "id": 44,
+    "title": "Postwar",
+    "author": "Tony Judt",
+    "price": 18.99,
+    "currency": "EUR",
+    "category": "History",
+    "cover_image": null
+  },
+  {
+    "id": 45,
+    "title": "Meditations",
+    "author": "Marcus Aurelius",
+    "price": 6.99,
+    "currency": "EUR",
+    "category": "Philosophy",
+    "cover_image": null
+  },
+  {
+    "id": 46,
+    "title": "Thus Spoke Zarathustra",
+    "author": "Friedrich Nietzsche",
+    "price": 9.99,
+    "currency": "EUR",
+    "category": "Philosophy",
+    "cover_image": null
+  },
+  {
+    "id": 47,
+    "title": "The Myth of Sisyphus",
+    "author": "Albert Camus",
+    "price": 8.49,
+    "currency": "EUR",
+    "category": "Philosophy",
+    "cover_image": null
+  },
+  {
+    "id": 48,
+    "title": "A Brief History of Time",
+    "author": "Stephen Hawking",
+    "price": 12.99,
+    "currency": "EUR",
+    "category": "Science & Nature",
+    "cover_image": null
+  },
+  {
+    "id": 49,
+    "title": "The Hidden Life of Trees",
+    "author": "Peter Wohlleben",
+    "price": 13.49,
+    "currency": "EUR",
+    "category": "Science & Nature",
+    "cover_image": null
+  },
+  {
+    "id": 50,
+    "title": "Silent Spring",
+    "author": "Rachel Carson",
+    "price": 11.49,
+    "currency": "EUR",
+    "category": "Science & Nature",
+    "cover_image": null
+  },
+  {
+    "id": 51,
+    "title": "The Selfish Gene",
+    "author": "Richard Dawkins",
+    "price": 12.49,
+    "currency": "EUR",
+    "category": "Science & Nature",
+    "cover_image": null
+  },
+  {
+    "id": 52,
+    "title": "Thinking, Fast and Slow",
+    "author": "Daniel Kahneman",
+    "price": 15.49,
+    "currency": "EUR",
+    "category": "Psychology & Self-Help",
+    "cover_image": null
+  },
+  {
+    "id": 53,
+    "title": "Man's Search for Meaning",
+    "author": "Viktor E. Frankl",
+    "price": 9.49,
+    "currency": "EUR",
+    "category": "Psychology & Self-Help",
+    "cover_image": null
+  },
+  {
+    "id": 54,
+    "title": "Atomic Habits",
+    "author": "James Clear",
+    "price": 14.99,
+    "currency": "EUR",
+    "category": "Psychology & Self-Help",
+    "cover_image": null
+  },
+  {
+    "id": 55,
+    "title": "Freakonomics",
+    "author": "Steven D. Levitt & Stephen J. Dubner",
+    "price": 12.99,
+    "currency": "EUR",
+    "category": "Business & Economics",
+    "cover_image": null
+  },
+  {
+    "id": 56,
+    "title": "The Lean Startup",
+    "author": "Eric Ries",
+    "price": 14.49,
+    "currency": "EUR",
+    "category": "Business & Economics",
+    "cover_image": null
+  },
+  {
+    "id": 57,
+    "title": "Capital in the Twenty-First Century",
+    "author": "Thomas Piketty",
+    "price": 19.99,
+    "currency": "EUR",
+    "category": "Business & Economics",
+    "cover_image": null
+  },
+  {
+    "id": 58,
+    "title": "In Patagonia",
+    "author": "Bruce Chatwin",
+    "price": 11.99,
+    "currency": "EUR",
+    "category": "Travel",
+    "cover_image": null
+  },
+  {
+    "id": 59,
+    "title": "A Walk in the Woods",
+    "author": "Bill Bryson",
+    "price": 12.49,
+    "currency": "EUR",
+    "category": "Travel",
+    "cover_image": null
+  },
+  {
+    "id": 60,
+    "title": "Italian Journey",
+    "author": "Johann Wolfgang von Goethe",
+    "price": 9.99,
+    "currency": "EUR",
+    "category": "Travel",
+    "cover_image": null
+  },
+  {
+    "id": 61,
+    "title": "The Snow Leopard",
+    "author": "Peter Matthiessen",
+    "price": 12.99,
+    "currency": "EUR",
+    "category": "Travel",
+    "cover_image": null
+  },
+  {
+    "id": 62,
+    "title": "Salt, Fat, Acid, Heat",
+    "author": "Samin Nosrat",
+    "price": 22.99,
+    "currency": "EUR",
+    "category": "Cooking & Food",
+    "cover_image": null
+  },
+  {
+    "id": 63,
+    "title": "Kitchen Confidential",
+    "author": "Anthony Bourdain",
+    "price": 12.99,
+    "currency": "EUR",
+    "category": "Cooking & Food",
+    "cover_image": null
+  },
+  {
+    "id": 64,
+    "title": "The Joy of Cooking",
+    "author": "Irma S. Rombauer",
+    "price": 24.99,
+    "currency": "EUR",
+    "category": "Cooking & Food",
+    "cover_image": null
+  },
+  {
+    "id": 65,
+    "title": "Leaves of Grass",
+    "author": "Walt Whitman",
+    "price": 8.99,
+    "currency": "EUR",
+    "category": "Poetry",
+    "cover_image": null
+  },
+  {
+    "id": 66,
+    "title": "Duino Elegies",
+    "author": "Rainer Maria Rilke",
+    "price": 9.49,
+    "currency": "EUR",
+    "category": "Poetry",
+    "cover_image": null
+  },
+  {
+    "id": 67,
+    "title": "Ariel",
+    "author": "Sylvia Plath",
+    "price": 9.99,
+    "currency": "EUR",
+    "category": "Poetry",
+    "cover_image": null
+  },
+  {
+    "id": 68,
+    "title": "Faust",
+    "author": "Johann Wolfgang von Goethe",
+    "price": 9.99,
+    "currency": "EUR",
+    "category": "German Literature",
+    "cover_image": null
+  },
+  {
+    "id": 69,
+    "title": "The Metamorphosis",
+    "author": "Franz Kafka",
+    "price": 8.9,
+    "currency": "EUR",
+    "category": "German Literature",
+    "cover_image": null
+  },
+  {
+    "id": 70,
+    "title": "The Magic Mountain",
+    "author": "Thomas Mann",
+    "price": 18.5,
+    "currency": "EUR",
+    "category": "German Literature",
+    "cover_image": null
+  },
+  {
+    "id": 71,
+    "title": "Siddhartha",
+    "author": "Hermann Hesse",
+    "price": 10.5,
+    "currency": "EUR",
+    "category": "German Literature",
+    "cover_image": null
+  }
+]

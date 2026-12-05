@@ -1,0 +1,323 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>E-Bookstore Pro — Modern European Minimal</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          colors: {
+            surface: '#FFFFFF',
+            'surface-subtle': '#F4F5F6',
+            'surface-rule': '#E2E4E8',
+            ink: '#0D0D0D',
+            'ink-secondary': '#5C616B',
+            accent: '#0047FF',
+            'accent-hover': '#0036CC',
+            'genre-fiction': '#111827',
+            'genre-fiction-sub': '#0047FF',
+            'genre-arch': '#E5E7EB',
+            'genre-arch-sub': '#D1D5DB',
+            'genre-essays': '#F3F4F6',
+            'genre-essays-sub': '#111827',
+            'genre-phil': '#1F2937',
+            'genre-phil-sub': '#374151',
+            'genre-history': '#374151',
+            'genre-history-sub': '#4B5563',
+            'genre-poetry': '#0047FF',
+            'genre-poetry-sub': '#0036CC',
+            'genre-science': '#18181B',
+            'genre-science-sub': '#27272A',
+          },
+          fontFamily: {
+            sans: ['Inter', 'system-ui', 'sans-serif'],
+            serif: ['EB Garamond', 'Georgia', 'serif'],
+          },
+        },
+      },
+    };
+  </script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=EB+Garamond:ital,wght@0,500;0,600;1,400&amp;family=Inter:wght@400;500;600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    .small-caps {
+      font-variant: small-caps;
+      letter-spacing: 0.1em;
+    }
+  </style>
+</head>
+<body class="bg-surface text-ink font-sans antialiased">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Minimal Header -->
+    <header class="border-b border-surface-rule bg-surface">
+      <div class="max-w-7xl mx-auto px-10 h-16 flex items-center justify-between gap-8">
+        <a href="#" class="text-base font-bold tracking-tight uppercase text-ink">
+          E-Bookstore <span class="text-accent">Pro</span>
+        </a>
+
+        <nav class="flex items-center gap-8 text-xs font-medium uppercase tracking-wider text-ink-secondary" aria-label="Primary navigation">
+          <a href="#" class="text-ink font-semibold">Catalog</a>
+          <a href="#" class="hover:text-ink transition-colors">Editions</a>
+          <a href="#" class="hover:text-ink transition-colors">Publishers</a>
+          <a href="#" class="inline-flex items-center gap-1.5 text-ink hover:text-accent transition-colors">
+            <span>Cart</span>
+            <span class="tabular-nums font-semibold text-accent">(2)</span>
+          </a>
+        </nav>
+      </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 max-w-7xl w-full mx-auto px-10 py-14 flex flex-col gap-12">
+      <!-- Title & Search Row -->
+      <section class="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end">
+        <div class="lg:col-span-7 flex flex-col gap-2">
+          <span class="text-[11px] font-semibold uppercase tracking-widest text-accent">Digital Catalog · 2026</span>
+          <h1 class="text-4xl font-semibold tracking-tight text-ink">Selected Editions</h1>
+        </div>
+
+        <div class="lg:col-span-5">
+          <label for="book-search" class="sr-only">Search catalog</label>
+          <div class="relative flex items-center">
+            <span class="material-symbols-outlined text-lg text-ink-secondary absolute left-3.5 pointer-events-none">search</span>
+            <input id="book-search" type="search" placeholder="Search title or author" class="w-full bg-surface-subtle border border-surface-rule rounded-sm pl-10 pr-4 py-2.5 text-sm text-ink placeholder:text-ink-secondary focus:outline-none focus:border-accent focus:bg-surface focus:ring-0">
+          </div>
+        </div>
+      </section>
+
+      <!-- Genre Chips -->
+      <section aria-label="Filter by genre" class="flex flex-wrap items-center gap-2 border-y border-surface-rule py-4">
+        <button type="button" data-genre="All" class="genre-chip px-3.5 py-1.5 text-xs font-semibold uppercase tracking-wider rounded-sm bg-ink text-surface transition-colors">All</button>
+        <button type="button" data-genre="Literary Fiction" class="genre-chip px-3.5 py-1.5 text-xs font-medium uppercase tracking-wider rounded-sm bg-surface-subtle text-ink-secondary hover:text-ink transition-colors">Literary Fiction</button>
+        <button type="button" data-genre="Architecture" class="genre-chip px-3.5 py-1.5 text-xs font-medium uppercase tracking-wider rounded-sm bg-surface-subtle text-ink-secondary hover:text-ink transition-colors">Architecture</button>
+        <button type="button" data-genre="Essays" class="genre-chip px-3.5 py-1.5 text-xs font-medium uppercase tracking-wider rounded-sm bg-surface-subtle text-ink-secondary hover:text-ink transition-colors">Essays</button>
+        <button type="button" data-genre="Philosophy" class="genre-chip px-3.5 py-1.5 text-xs font-medium uppercase tracking-wider rounded-sm bg-surface-subtle text-ink-secondary hover:text-ink transition-colors">Philosophy</button>
+        <button type="button" data-genre="History" class="genre-chip px-3.5 py-1.5 text-xs font-medium uppercase tracking-wider rounded-sm bg-surface-subtle text-ink-secondary hover:text-ink transition-colors">History</button>
+        <button type="button" data-genre="Poetry" class="genre-chip px-3.5 py-1.5 text-xs font-medium uppercase tracking-wider rounded-sm bg-surface-subtle text-ink-secondary hover:text-ink transition-colors">Poetry</button>
+        <button type="button" data-genre="Science" class="genre-chip px-3.5 py-1.5 text-xs font-medium uppercase tracking-wider rounded-sm bg-surface-subtle text-ink-secondary hover:text-ink transition-colors">Science</button>
+      </section>
+
+      <!-- 8-Book Grid -->
+      <section aria-label="Book catalog" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-x-8 gap-y-12 items-stretch">
+        <!-- Book 1 -->
+        <article class="book-card flex flex-col gap-4" data-genre="Literary Fiction" data-title="The Glass Conservatory" data-author="Clara Lindqvist">
+          <div class="aspect-[3/4] rounded-sm overflow-hidden flex flex-col bg-genre-fiction text-surface">
+            <div class="h-3 bg-genre-fiction-sub w-full"></div>
+            <div class="flex-1 p-6 flex flex-col justify-between">
+              <span class="text-[10px] font-semibold uppercase tracking-widest text-surface/60">01 · Fiction</span>
+              <h2 class="font-serif text-2xl leading-tight font-medium text-surface text-balance">The Glass Conservatory</h2>
+              <p class="font-serif text-sm small-caps text-surface/85">Clara Lindqvist</p>
+            </div>
+          </div>
+          <div class="flex items-start justify-between gap-3">
+            <div class="min-w-0">
+              <h3 class="text-sm font-semibold text-ink leading-snug">The Glass Conservatory</h3>
+              <p class="text-xs text-ink-secondary mt-0.5">Clara Lindqvist</p>
+            </div>
+            <span class="text-sm font-semibold text-ink tabular-nums shrink-0">18,90 €</span>
+          </div>
+        </article>
+
+        <!-- Book 2 -->
+        <article class="book-card flex flex-col gap-4" data-genre="Architecture" data-title="On Quiet Spaces" data-author="Henrik Vance">
+          <div class="aspect-[3/4] rounded-sm overflow-hidden flex flex-col bg-genre-arch text-ink border border-surface-rule">
+            <div class="h-1/2 bg-genre-arch-sub p-6 flex flex-col justify-between">
+              <span class="text-[10px] font-semibold uppercase tracking-widest text-ink">02 · Architecture</span>
+              <h2 class="font-serif text-2xl leading-tight font-medium text-ink text-balance">On Quiet Spaces</h2>
+            </div>
+            <div class="flex-1 p-6 flex items-end">
+              <p class="font-serif text-sm small-caps text-ink/80">Henrik Vance</p>
+            </div>
+          </div>
+          <div class="flex items-start justify-between gap-3">
+            <div class="min-w-0">
+              <h3 class="text-sm font-semibold text-ink leading-snug">On Quiet Spaces</h3>
+              <p class="text-xs text-ink-secondary mt-0.5">Henrik Vance</p>
+            </div>
+            <span class="text-sm font-semibold text-ink tabular-nums shrink-0">28,00 €</span>
+          </div>
+        </article>
+
+        <!-- Book 3 -->
+        <article class="book-card flex flex-col gap-4" data-genre="Essays" data-title="Letters from the North Sea" data-author="Maren Solberg">
+          <div class="aspect-[3/4] rounded-sm overflow-hidden flex flex-col bg-genre-essays text-ink border border-surface-rule">
+            <div class="flex-1 p-6 flex flex-col justify-between">
+              <span class="text-[10px] font-semibold uppercase tracking-widest text-ink-secondary">03 · Essays</span>
+              <h2 class="font-serif text-2xl leading-tight font-medium text-ink text-balance">Letters from the North Sea</h2>
+            </div>
+            <div class="bg-genre-essays-sub px-6 py-4">
+              <p class="font-serif text-sm small-caps text-surface">Maren Solberg</p>
+            </div>
+          </div>
+          <div class="flex items-start justify-between gap-3">
+            <div class="min-w-0">
+              <h3 class="text-sm font-semibold text-ink leading-snug">Letters from the North Sea</h3>
+              <p class="text-xs text-ink-secondary mt-0.5">Maren Solberg</p>
+            </div>
+            <span class="text-sm font-semibold text-ink tabular-nums shrink-0">14,99 €</span>
+          </div>
+        </article>
+
+        <!-- Book 4 -->
+        <article class="book-card flex flex-col gap-4" data-genre="Philosophy" data-title="The Ethics of Attention" data-author="Julian Weber">
+          <div class="aspect-[3/4] rounded-sm overflow-hidden flex flex-col bg-genre-phil text-surface">
+            <div class="h-2/5 bg-genre-phil-sub p-6 flex items-start">
+              <span class="text-[10px] font-semibold uppercase tracking-widest text-surface/70">04 · Philosophy</span>
+            </div>
+            <div class="flex-1 p-6 flex flex-col justify-between">
+              <h2 class="font-serif text-2xl leading-tight font-medium text-surface text-balance">The Ethics of Attention</h2>
+              <p class="font-serif text-sm small-caps text-surface/85">Julian Weber</p>
+            </div>
+          </div>
+          <div class="flex items-start justify-between gap-3">
+            <div class="min-w-0">
+              <h3 class="text-sm font-semibold text-ink leading-snug">The Ethics of Attention</h3>
+              <p class="text-xs text-ink-secondary mt-0.5">Julian Weber</p>
+            </div>
+            <span class="text-sm font-semibold text-ink tabular-nums shrink-0">21,50 €</span>
+          </div>
+        </article>
+
+        <!-- Book 5 -->
+        <article class="book-card flex flex-col gap-4" data-genre="History" data-title="A Brief History of Paper" data-author="Elena Rostova">
+          <div class="aspect-[3/4] rounded-sm overflow-hidden flex flex-col bg-genre-history text-surface">
+            <div class="flex-1 p-6 flex flex-col justify-between">
+              <span class="text-[10px] font-semibold uppercase tracking-widest text-surface/70">05 · History</span>
+              <h2 class="font-serif text-2xl leading-tight font-medium text-surface text-balance">A Brief History of Paper</h2>
+              <p class="font-serif text-sm small-caps text-surface/85">Elena Rostova</p>
+            </div>
+          </div>
+          <div class="flex items-start justify-between gap-3">
+            <div class="min-w-0">
+              <h3 class="text-sm font-semibold text-ink leading-snug">A Brief History of Paper</h3>
+              <p class="text-xs text-ink-secondary mt-0.5">Elena Rostova</p>
+            </div>
+            <span class="text-sm font-semibold text-ink tabular-nums shrink-0">24,00 €</span>
+          </div>
+        </article>
+
+        <!-- Book 6 -->
+        <article class="book-card flex flex-col gap-4" data-genre="Poetry" data-title="Cartography of Silence" data-author="Tomás Almeida">
+          <div class="aspect-[3/4] rounded-sm overflow-hidden flex flex-col bg-genre-poetry text-surface">
+            <div class="h-1/3 bg-genre-poetry-sub p-6 flex items-start">
+              <span class="text-[10px] font-semibold uppercase tracking-widest text-surface/80">06 · Poetry</span>
+            </div>
+            <div class="flex-1 p-6 flex flex-col justify-between">
+              <h2 class="font-serif text-2xl leading-tight font-medium text-surface text-balance">Cartography of Silence</h2>
+              <p class="font-serif text-sm small-caps text-surface/90">Tomás Almeida</p>
+            </div>
+          </div>
+          <div class="flex items-start justify-between gap-3">
+            <div class="min-w-0">
+              <h3 class="text-sm font-semibold text-ink leading-snug">Cartography of Silence</h3>
+              <p class="text-xs text-ink-secondary mt-0.5">Tomás Almeida</p>
+            </div>
+            <span class="text-sm font-semibold text-ink tabular-nums shrink-0">12,80 €</span>
+          </div>
+        </article>
+
+        <!-- Book 7 -->
+        <article class="book-card flex flex-col gap-4" data-genre="Science" data-title="Laws of Entropy" data-author="Nadia Kouri">
+          <div class="aspect-[3/4] rounded-sm overflow-hidden flex flex-col bg-genre-science text-surface">
+            <div class="flex-1 p-6 flex flex-col justify-between">
+              <span class="text-[10px] font-semibold uppercase tracking-widest text-surface/65">07 · Science</span>
+              <h2 class="font-serif text-2xl leading-tight font-medium text-surface text-balance">Laws of Entropy</h2>
+            </div>
+            <div class="bg-genre-science-sub px-6 py-4">
+              <p class="font-serif text-sm small-caps text-surface/90">Nadia Kouri</p>
+            </div>
+          </div>
+          <div class="flex items-start justify-between gap-3">
+            <div class="min-w-0">
+              <h3 class="text-sm font-semibold text-ink leading-snug">Laws of Entropy</h3>
+              <p class="text-xs text-ink-secondary mt-0.5">Nadia Kouri</p>
+            </div>
+            <span class="text-sm font-semibold text-ink tabular-nums shrink-0">26,50 €</span>
+          </div>
+        </article>
+
+        <!-- Book 8 -->
+        <article class="book-card flex flex-col gap-4" data-genre="Literary Fiction" data-title="Autumn in Vienna" data-author="Lukas Bergmann">
+          <div class="aspect-[3/4] rounded-sm overflow-hidden flex flex-col bg-genre-fiction text-surface">
+            <div class="h-3 bg-genre-fiction-sub w-full"></div>
+            <div class="flex-1 p-6 flex flex-col justify-between">
+              <span class="text-[10px] font-semibold uppercase tracking-widest text-surface/60">08 · Fiction</span>
+              <h2 class="font-serif text-2xl leading-tight font-medium text-surface text-balance">Autumn in Vienna</h2>
+              <p class="font-serif text-sm small-caps text-surface/85">Lukas Bergmann</p>
+            </div>
+          </div>
+          <div class="flex items-start justify-between gap-3">
+            <div class="min-w-0">
+              <h3 class="text-sm font-semibold text-ink leading-snug">Autumn in Vienna</h3>
+              <p class="text-xs text-ink-secondary mt-0.5">Lukas Bergmann</p>
+            </div>
+            <span class="text-sm font-semibold text-ink tabular-nums shrink-0">16,40 €</span>
+          </div>
+        </article>
+      </section>
+    </main>
+
+    <!-- Minimal Footer -->
+    <footer class="border-t border-surface-rule bg-surface mt-10">
+      <div class="max-w-7xl mx-auto px-10 py-6 flex items-center justify-between text-xs text-ink-secondary">
+        <span>E-Bookstore Pro</span>
+        <span>All prices in EUR incl. VAT</span>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      const chips = document.querySelectorAll('.genre-chip');
+      const cards = document.querySelectorAll('.book-card');
+      const searchInput = document.getElementById('book-search');
+      let activeGenre = 'All';
+
+      function filterBooks() {
+        const query = (searchInput.value || '').trim().toLowerCase();
+        cards.forEach((card) => {
+          const genre = card.getAttribute('data-genre');
+          const title = (card.getAttribute('data-title') || '').toLowerCase();
+          const author = (card.getAttribute('data-author') || '').toLowerCase();
+          const matchesGenre = activeGenre === 'All' || genre === activeGenre;
+          const matchesQuery = !query || title.includes(query) || author.includes(query);
+          card.classList.toggle('hidden', !(matchesGenre && matchesQuery));
+        });
+      }
+
+      chips.forEach((chip) => {
+        chip.addEventListener('click', () => {
+          activeGenre = chip.getAttribute('data-genre');
+          chips.forEach((c) => {
+            const isSelected = c === chip;
+            c.classList.toggle('bg-ink', isSelected);
+            c.classList.toggle('text-surface', isSelected);
+            c.classList.toggle('font-semibold', isSelected);
+            c.classList.toggle('bg-surface-subtle', !isSelected);
+            c.classList.toggle('text-ink-secondary', !isSelected);
+            c.classList.toggle('font-medium', !isSelected);
+          });
+          filterBooks();
+        });
+      });
+
+      searchInput.addEventListener('input', filterBooks);
+    })();
+  </script>
+
+
+</body></html>

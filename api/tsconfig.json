@@ -1,0 +1,5 @@
+{
+  "//": "Vercel's @vercel/node uses the tsconfig nearest the function: compile the API with the server settings.",
+  "extends": "../tsconfig.server.json",
+  "include": ["../api", "../server"]
+}

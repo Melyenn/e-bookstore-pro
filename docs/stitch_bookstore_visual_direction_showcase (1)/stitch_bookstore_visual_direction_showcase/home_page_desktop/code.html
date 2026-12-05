@@ -1,0 +1,717 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>E-Bookstore Pro — Home</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'genre-fiction': '#2C4A3E',
+        'genre-fiction-sub': '#1E352C',
+        'genre-arch': '#6E5A47',
+        'genre-arch-sub': '#524132',
+        'genre-essays': '#7A3E3E',
+        'genre-essays-sub': '#5E2B2B',
+        'genre-phil': '#394659',
+        'genre-phil-sub': '#293444',
+        'genre-history': '#6B5636',
+        'genre-history-sub': '#503F25',
+        'genre-poetry': '#584B63',
+        'genre-poetry-sub': '#41364A',
+        'genre-science': '#2F525C',
+        'genre-science-sub': '#203C44',
+        'paper-ink': '#F7F3EB',
+        'light-primary': '#0B3324',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#244A39',
+        'light-on-primary-container': '#E3EBE6',
+        'light-secondary': '#536259',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#E3EBE6',
+        'light-on-secondary-container': '#1E1B18',
+        'light-tertiary': '#472221',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#613736',
+        'light-on-tertiary-container': '#FFEDEB',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F7F3EB',
+        'light-on-background': '#1E1B18',
+        'light-surface': '#F7F3EB',
+        'light-surface-dim': '#DFD8CA',
+        'light-surface-bright': '#FAF7F0',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#EFE9DD',
+        'light-surface-container': '#E8E1D3',
+        'light-surface-container-high': '#DFD8CA',
+        'light-surface-container-highest': '#D6CEBF',
+        'light-on-surface': '#1E1B18',
+        'light-surface-variant': '#E3EBE6',
+        'light-on-surface-variant': '#4A443D',
+        'light-outline': '#635B52',
+        'light-outline-variant': '#DFD8CA',
+        'light-inverse-surface': '#2F312F',
+        'light-inverse-on-surface': '#F7F3EB',
+        'light-inverse-primary': '#A6D0B9',
+        'dark-primary': '#A6D0B9',
+        'dark-on-primary': '#0F3727',
+        'dark-primary-container': '#244A39',
+        'dark-on-primary-container': '#E3EBE6',
+        'dark-secondary': '#BACAC0',
+        'dark-on-secondary': '#25342C',
+        'dark-secondary-container': '#3E4C44',
+        'dark-on-secondary-container': '#E3EBE6',
+        'dark-tertiary': '#F4B8B5',
+        'dark-on-tertiary': '#4C2525',
+        'dark-tertiary-container': '#613736',
+        'dark-on-tertiary-container': '#FFEDEB',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#161816',
+        'dark-on-background': '#E8E4DC',
+        'dark-surface': '#161816',
+        'dark-surface-dim': '#121412',
+        'dark-surface-bright': '#2A2D2A',
+        'dark-surface-container-lowest': '#0E100E',
+        'dark-surface-container-low': '#1E211E',
+        'dark-surface-container': '#242724',
+        'dark-surface-container-high': '#2E312E',
+        'dark-surface-container-highest': '#383B38',
+        'dark-on-surface': '#E8E4DC',
+        'dark-surface-variant': '#383D39',
+        'dark-on-surface-variant': '#C7C2B8',
+        'dark-outline': '#9B948A',
+        'dark-outline-variant': '#3D423E',
+        'dark-inverse-surface': '#E8E4DC',
+        'dark-inverse-on-surface': '#1E1B18',
+        'dark-inverse-primary': '#244A39',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '8px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '32px',
+        'header': '72px',
+        'control': '48px',
+        'cover-anchor': '120px',
+      },
+      maxWidth: {
+        'page': '1120px',
+        'search': '480px',
+        'col-main': '640px',
+        'col-side': '400px',
+        'form-card': '440px',
+      },
+      fontFamily: {
+        'display': ['"Newsreader"', 'sans-serif'],
+        'headline': ['"Newsreader"', 'sans-serif'],
+        'body': ['"Lato"', 'sans-serif'],
+        'label': ['"Lato"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '48px', letterSpacing: '-0.4px', fontWeight: '500' }],
+        'display-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.2px', fontWeight: '500' }],
+        'total-lg': ['32px', { lineHeight: '38px', letterSpacing: '-0.2px', fontWeight: '500' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.2px', fontWeight: '500' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '500' }],
+        'headline-sm': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-lg': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['16px', { lineHeight: '22px', letterSpacing: '0.1px', fontWeight: '700' }],
+        'label-md': ['14px', { lineHeight: '20px', letterSpacing: '0.2px', fontWeight: '700' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.6px', fontWeight: '700' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&amp;family=Lato:wght@400;700&amp;family=Red+Hat+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    .small-caps {
+      font-variant: small-caps;
+      letter-spacing: 0.08em;
+    }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Shared 72px Header -->
+    <header class="border-b border-light-outline-variant bg-light-surface sticky top-0 z-30">
+      <div class="max-w-page mx-auto px-gutter-xl min-h-header flex items-center justify-between gap-gutter-lg">
+        <a href="#" class="inline-flex items-center min-h-control px-1 rounded-sm font-headline text-headline-md text-light-on-surface hover:text-light-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2 shrink-0">
+          <span data-design-text-token="headline-md">E-Bookstore Pro</span>
+        </a>
+
+        <form data-component-id="searchbar-standard" data-component-type="searchbar" data-component-variant="standard" role="search" class="relative flex items-center w-full max-w-search" onsubmit="return false;">
+          <span class="material-symbols-outlined text-light-outline absolute left-4 pointer-events-none" aria-hidden="true">search</span>
+          <input type="search" aria-label="Search by title or author" placeholder="Search by title or author" class="w-full min-h-control rounded-full bg-light-surface-container-low border border-light-outline-variant pl-11 pr-4 py-2 font-body text-body-md text-light-on-surface placeholder:text-light-outline focus-visible:outline-none focus-visible:border-light-primary focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2">
+        </form>
+
+        <div class="flex items-center justify-end gap-gutter-sm shrink-0">
+          <button id="header-cart-btn" data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" aria-label="Cart with 1 item" class="inline-flex items-center justify-center gap-2 min-h-control px-4 py-2 rounded-full bg-light-surface-container-low text-light-on-surface border border-light-outline-variant font-label text-label-md hover:border-light-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2">
+            <span class="material-symbols-outlined text-light-primary" aria-hidden="true">shopping_bag</span>
+            <span data-design-text-token="label-md">Cart</span>
+            <span id="cart-badge" class="inline-flex items-center justify-center min-w-6 h-6 px-1.5 rounded-full bg-light-primary text-light-on-primary font-label text-label-sm tabular-nums">1</span>
+          </button>
+          <a href="#" class="inline-flex items-center justify-center min-h-control px-4 py-2 rounded-full text-light-on-surface font-label text-label-md hover:bg-light-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2">
+            <span data-design-text-token="label-md">Log in</span>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <main class="flex-1 flex flex-col">
+      <!-- 1. Hero Section -->
+      <section class="border-b border-light-outline-variant bg-light-surface">
+        <div class="max-w-7xl mx-auto px-gutter-xl py-section grid grid-cols-1 lg:grid-cols-12 items-center gap-gutter-xl">
+          <!-- Left: Warm Headline, Subtitle, Search, Primary CTA -->
+          <div class="lg:col-span-6 flex flex-col gap-gutter-lg">
+            <div class="flex flex-col gap-gutter-sm">
+              <h1 data-component-id="typography-display" data-component-type="typography" data-component-variant="display" data-design-text-token="display-lg" class="font-display text-display-lg text-light-on-surface text-balance">
+                Every evening deserves a good story.
+              </h1>
+              <p data-component-id="typography-body" data-component-type="typography" data-component-variant="body" data-design-text-token="body-lg" class="font-body text-body-lg text-light-on-surface-variant text-pretty">
+                Calmly curated digital books, ready for your reader in one click.
+              </p>
+            </div>
+
+            <div class="flex flex-col sm:flex-row items-stretch sm:items-center gap-gutter-sm">
+              <form role="search" class="relative flex items-center flex-1" onsubmit="return false;">
+                <span class="material-symbols-outlined text-light-outline absolute left-4 pointer-events-none" aria-hidden="true">search</span>
+                <input type="search" aria-label="Search by title or author" placeholder="Search by title or author" class="w-full min-h-11 rounded-full bg-light-surface-container-low border border-light-outline-variant pl-11 pr-4 py-2.5 font-body text-body-md text-light-on-surface placeholder:text-light-outline focus-visible:outline-none focus-visible:border-light-primary focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2">
+              </form>
+              <a data-component-id="button-primary" data-component-type="button" data-component-variant="primary" href="#" class="inline-flex items-center justify-center min-h-11 px-6 py-2.5 rounded-full bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2 transition-colors duration-state-change ease-state-change shrink-0">
+                <span data-design-text-token="label-lg">Browse all books</span>
+              </a>
+            </div>
+          </div>
+
+          <!-- Right: 5 Overlapping Typographic Book Covers Casually Stacked -->
+          <div class="lg:col-span-6 flex items-center justify-center py-gutter-md" aria-hidden="true">
+            <div class="relative w-full max-w-lg h-80 flex items-center justify-center">
+              <!-- Cover 1 (Back Left) -->
+              <div class="w-40 aspect-[2/3] rounded-md shadow-md border border-light-outline-variant bg-genre-phil text-paper-ink flex flex-col -rotate-6 -translate-x-28 translate-y-3">
+                <div class="h-1/3 bg-genre-phil-sub px-3 py-2.5">
+                  <span class="font-label text-label-sm uppercase text-paper-ink">Philosophy</span>
+                </div>
+                <div class="flex-1 px-3 py-3 flex flex-col justify-between">
+                  <p class="font-headline text-headline-sm text-paper-ink">The Ethics of Attention</p>
+                  <p class="font-headline text-label-sm small-caps text-paper-ink">Julian Weber</p>
+                </div>
+              </div>
+
+              <!-- Cover 2 (Back Right) -->
+              <div class="w-40 aspect-[2/3] rounded-md shadow-md border border-light-outline-variant bg-genre-arch text-paper-ink flex flex-col rotate-6 translate-x-28 translate-y-2">
+                <div class="h-1/3 bg-genre-arch-sub px-3 py-2.5">
+                  <span class="font-label text-label-sm uppercase text-paper-ink">Architecture</span>
+                </div>
+                <div class="flex-1 px-3 py-3 flex flex-col justify-between">
+                  <p class="font-headline text-headline-sm text-paper-ink">On Quiet Spaces</p>
+                  <p class="font-headline text-label-sm small-caps text-paper-ink">Henrik Vance</p>
+                </div>
+              </div>
+
+              <!-- Cover 3 (Mid Left) -->
+              <div class="w-44 aspect-[2/3] rounded-md shadow-md border border-light-outline-variant bg-genre-essays text-paper-ink flex flex-col -rotate-3 -translate-x-12 -translate-y-2 z-10">
+                <div class="h-1/3 bg-genre-essays-sub px-3.5 py-3">
+                  <span class="font-label text-label-sm uppercase text-paper-ink">German Lit</span>
+                </div>
+                <div class="flex-1 px-3.5 py-3.5 flex flex-col justify-between">
+                  <p class="font-headline text-headline-md text-paper-ink">Faust</p>
+                  <p class="font-headline text-label-md small-caps text-paper-ink">J.W. von Goethe</p>
+                </div>
+              </div>
+
+              <!-- Cover 4 (Mid Right) -->
+              <div class="w-44 aspect-[2/3] rounded-md shadow-md border border-light-outline-variant bg-genre-poetry text-paper-ink flex flex-col rotate-3 translate-x-14 -translate-y-1 z-10">
+                <div class="h-1/3 bg-genre-poetry-sub px-3.5 py-3">
+                  <span class="font-label text-label-sm uppercase text-paper-ink">Poetry</span>
+                </div>
+                <div class="flex-1 px-3.5 py-3.5 flex flex-col justify-between">
+                  <p class="font-headline text-headline-md text-paper-ink">Cartography of Silence</p>
+                  <p class="font-headline text-label-md small-caps text-paper-ink">Tomás Almeida</p>
+                </div>
+              </div>
+
+              <!-- Cover 5 (Front Center) -->
+              <div class="w-48 aspect-[2/3] rounded-md shadow-lg border border-light-outline-variant bg-genre-fiction text-paper-ink flex flex-col z-20">
+                <div class="h-1/3 bg-genre-fiction-sub px-4 py-3">
+                  <span class="font-label text-label-sm uppercase text-paper-ink">Fantasy</span>
+                </div>
+                <div class="flex-1 px-4 py-4 flex flex-col justify-between">
+                  <p class="font-headline text-headline-md text-paper-ink">The Hobbit</p>
+                  <p class="font-headline text-label-md small-caps text-paper-ink">J.R.R. Tolkien</p>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- 2. Quote Strip -->
+      <section class="bg-light-surface-container-low border-b border-light-outline-variant">
+        <div class="max-w-4xl mx-auto px-gutter-xl py-section text-center flex flex-col gap-gutter-sm">
+          <blockquote class="font-headline text-headline-lg text-light-on-surface italic text-balance">
+            “A book must be the axe for the frozen sea within us.”
+          </blockquote>
+          <cite class="not-italic font-body text-body-md text-light-on-surface-variant">
+            — Franz Kafka, 1904
+          </cite>
+        </div>
+      </section>
+
+      <!-- 3. Browse by Genre (20 Tiles: 5 columns x 4 rows) -->
+      <section class="max-w-7xl w-full mx-auto px-gutter-xl py-section flex flex-col gap-gutter-lg border-b border-light-outline-variant">
+        <div class="flex items-baseline justify-between gap-gutter-md">
+          <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface">Browse by genre</h2>
+          <a href="#" class="inline-flex items-center min-h-11 font-label text-label-md text-light-primary underline underline-offset-4 hover:text-light-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary rounded-sm">See all genres →</a>
+        </div>
+
+        <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-5 gap-gutter-md">
+          <a href="#" class="group rounded-md overflow-hidden border border-light-outline-variant bg-genre-fiction text-paper-ink flex flex-col justify-between min-h-24 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2">
+            <div class="h-2 bg-genre-fiction-sub w-full"></div>
+            <div class="p-gutter-md flex flex-col gap-1">
+              <span class="font-headline text-headline-sm text-paper-ink">Literary Fiction</span>
+              <span class="font-body text-body-md text-paper-ink">8 books</span>
+            </div>
+          </a>
+          <a href="#" class="group rounded-md overflow-hidden border border-light-outline-variant bg-genre-arch text-paper-ink flex flex-col justify-between min-h-24 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2">
+            <div class="h-2 bg-genre-arch-sub w-full"></div>
+            <div class="p-gutter-md flex flex-col gap-1">
+              <span class="font-headline text-headline-sm text-paper-ink">Classics</span>
+              <span class="font-body text-body-md text-paper-ink">6 books</span>
+            </div>
+          </a>
+          <a href="#" class="group rounded-md overflow-hidden border border-light-outline-variant bg-genre-science text-paper-ink flex flex-col justify-between min-h-24 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2">
+            <div class="h-2 bg-genre-science-sub w-full"></div>
+            <div class="p-gutter-md flex flex-col gap-1">
+              <span class="font-headline text-headline-sm text-paper-ink">Science Fiction</span>
+              <span class="font-body text-body-md text-paper-ink">5 books</span>
+            </div>
+          </a>
+          <a href="#" class="group rounded-md overflow-hidden border border-light-outline-variant bg-genre-fiction text-paper-ink flex flex-col justify-between min-h-24 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2">
+            <div class="h-2 bg-genre-fiction-sub w-full"></div>
+            <div class="p-gutter-md flex flex-col gap-1">
+              <span class="font-headline text-headline-sm text-paper-ink">Fantasy</span>
+              <span class="font-body text-body-md text-paper-ink">12 books</span>
+            </div>
+          </a>
+          <a href="#" class="group rounded-md overflow-hidden border border-light-outline-variant bg-genre-phil text-paper-ink flex flex-col justify-between min-h-24 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2">
+            <div class="h-2 bg-genre-phil-sub w-full"></div>
+            <div class="p-gutter-md flex flex-col gap-1">
+              <span class="font-headline text-headline-sm text-paper-ink">Mystery &amp; Crime</span>
+              <span class="font-body text-body-md text-paper-ink">4 books</span>
+            </div>
+          </a>
+
+          <a href="#" class="group rounded-md overflow-hidden border border-light-outline-variant bg-genre-essays text-paper-ink flex flex-col justify-between min-h-24 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2">
+            <div class="h-2 bg-genre-essays-sub w-full"></div>
+            <div class="p-gutter-md flex flex-col gap-1">
+              <span class="font-headline text-headline-sm text-paper-ink">Thriller &amp; Suspense</span>
+              <span class="font-body text-body-md text-paper-ink">4 books</span>
+            </div>
+          </a>
+          <a href="#" class="group rounded-md overflow-hidden border border-light-outline-variant bg-genre-poetry text-paper-ink flex flex-col justify-between min-h-24 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2">
+            <div class="h-2 bg-genre-poetry-sub w-full"></div>
+            <div class="p-gutter-md flex flex-col gap-1">
+              <span class="font-headline text-headline-sm text-paper-ink">Romance</span>
+              <span class="font-body text-body-md text-paper-ink">3 books</span>
+            </div>
+          </a>
+          <a href="#" class="group rounded-md overflow-hidden border border-light-outline-variant bg-genre-history text-paper-ink flex flex-col justify-between min-h-24 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2">
+            <div class="h-2 bg-genre-history-sub w-full"></div>
+            <div class="p-gutter-md flex flex-col gap-1">
+              <span class="font-headline text-headline-sm text-paper-ink">Historical Fiction</span>
+              <span class="font-body text-body-md text-paper-ink">5 books</span>
+            </div>
+          </a>
+          <a href="#" class="group rounded-md overflow-hidden border border-light-outline-variant bg-genre-phil text-paper-ink flex flex-col justify-between min-h-24 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2">
+            <div class="h-2 bg-genre-phil-sub w-full"></div>
+            <div class="p-gutter-md flex flex-col gap-1">
+              <span class="font-headline text-headline-sm text-paper-ink">Horror</span>
+              <span class="font-body text-body-md text-paper-ink">2 books</span>
+            </div>
+          </a>
+          <a href="#" class="group rounded-md overflow-hidden border border-light-outline-variant bg-genre-science text-paper-ink flex flex-col justify-between min-h-24 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2">
+            <div class="h-2 bg-genre-science-sub w-full"></div>
+            <div class="p-gutter-md flex flex-col gap-1">
+              <span class="font-headline text-headline-sm text-paper-ink">Young Adult</span>
+              <span class="font-body text-body-md text-paper-ink">4 books</span>
+            </div>
+          </a>
+
+          <a href="#" class="group rounded-md overflow-hidden border border-light-outline-variant bg-genre-arch text-paper-ink flex flex-col justify-between min-h-24 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2">
+            <div class="h-2 bg-genre-arch-sub w-full"></div>
+            <div class="p-gutter-md flex flex-col gap-1">
+              <span class="font-headline text-headline-sm text-paper-ink">Biography &amp; Memoir</span>
+              <span class="font-body text-body-md text-paper-ink">3 books</span>
+            </div>
+          </a>
+          <a href="#" class="group rounded-md overflow-hidden border border-light-outline-variant bg-genre-history text-paper-ink flex flex-col justify-between min-h-24 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2">
+            <div class="h-2 bg-genre-history-sub w-full"></div>
+            <div class="p-gutter-md flex flex-col gap-1">
+              <span class="font-headline text-headline-sm text-paper-ink">History</span>
+              <span class="font-body text-body-md text-paper-ink">4 books</span>
+            </div>
+          </a>
+          <a href="#" class="group rounded-md overflow-hidden border border-light-outline-variant bg-genre-phil text-paper-ink flex flex-col justify-between min-h-24 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2">
+            <div class="h-2 bg-genre-phil-sub w-full"></div>
+            <div class="p-gutter-md flex flex-col gap-1">
+              <span class="font-headline text-headline-sm text-paper-ink">Philosophy</span>
+              <span class="font-body text-body-md text-paper-ink">5 books</span>
+            </div>
+          </a>
+          <a href="#" class="group rounded-md overflow-hidden border border-light-outline-variant bg-genre-science text-paper-ink flex flex-col justify-between min-h-24 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2">
+            <div class="h-2 bg-genre-science-sub w-full"></div>
+            <div class="p-gutter-md flex flex-col gap-1">
+              <span class="font-headline text-headline-sm text-paper-ink">Science &amp; Nature</span>
+              <span class="font-body text-body-md text-paper-ink">3 books</span>
+            </div>
+          </a>
+          <a href="#" class="group rounded-md overflow-hidden border border-light-outline-variant bg-genre-fiction text-paper-ink flex flex-col justify-between min-h-24 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2">
+            <div class="h-2 bg-genre-fiction-sub w-full"></div>
+            <div class="p-gutter-md flex flex-col gap-1">
+              <span class="font-headline text-headline-sm text-paper-ink">Psychology</span>
+              <span class="font-body text-body-md text-paper-ink">2 books</span>
+            </div>
+          </a>
+
+          <a href="#" class="group rounded-md overflow-hidden border border-light-outline-variant bg-genre-arch text-paper-ink flex flex-col justify-between min-h-24 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2">
+            <div class="h-2 bg-genre-arch-sub w-full"></div>
+            <div class="p-gutter-md flex flex-col gap-1">
+              <span class="font-headline text-headline-sm text-paper-ink">Economics</span>
+              <span class="font-body text-body-md text-paper-ink">2 books</span>
+            </div>
+          </a>
+          <a href="#" class="group rounded-md overflow-hidden border border-light-outline-variant bg-genre-science text-paper-ink flex flex-col justify-between min-h-24 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2">
+            <div class="h-2 bg-genre-science-sub w-full"></div>
+            <div class="p-gutter-md flex flex-col gap-1">
+              <span class="font-headline text-headline-sm text-paper-ink">Travel</span>
+              <span class="font-body text-body-md text-paper-ink">3 books</span>
+            </div>
+          </a>
+          <a href="#" class="group rounded-md overflow-hidden border border-light-outline-variant bg-genre-history text-paper-ink flex flex-col justify-between min-h-24 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2">
+            <div class="h-2 bg-genre-history-sub w-full"></div>
+            <div class="p-gutter-md flex flex-col gap-1">
+              <span class="font-headline text-headline-sm text-paper-ink">Cooking &amp; Food</span>
+              <span class="font-body text-body-md text-paper-ink">2 books</span>
+            </div>
+          </a>
+          <a href="#" class="group rounded-md overflow-hidden border border-light-outline-variant bg-genre-poetry text-paper-ink flex flex-col justify-between min-h-24 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2">
+            <div class="h-2 bg-genre-poetry-sub w-full"></div>
+            <div class="p-gutter-md flex flex-col gap-1">
+              <span class="font-headline text-headline-sm text-paper-ink">Poetry</span>
+              <span class="font-body text-body-md text-paper-ink">4 books</span>
+            </div>
+          </a>
+          <a href="#" class="group rounded-md overflow-hidden border border-light-outline-variant bg-genre-essays text-paper-ink flex flex-col justify-between min-h-24 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2">
+            <div class="h-2 bg-genre-essays-sub w-full"></div>
+            <div class="p-gutter-md flex flex-col gap-1">
+              <span class="font-headline text-headline-sm text-paper-ink">German Literature</span>
+              <span class="font-body text-body-md text-paper-ink">6 books</span>
+            </div>
+          </a>
+        </div>
+      </section>
+
+      <!-- 4. Staff Picks (6 Book Cards) -->
+      <section class="max-w-7xl w-full mx-auto px-gutter-xl py-section flex flex-col gap-gutter-lg border-b border-light-outline-variant">
+        <div class="flex items-baseline justify-between gap-gutter-md">
+          <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface">Staff picks</h2>
+          <a href="#" class="inline-flex items-center min-h-11 font-label text-label-md text-light-primary underline underline-offset-4 hover:text-light-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary rounded-sm">See all books →</a>
+        </div>
+
+        <div class="grid grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-gutter-md items-stretch">
+          <!-- Staff Pick 1 -->
+          <article class="flex flex-col gap-gutter-sm h-full">
+            <div class="aspect-[2/3] rounded-md overflow-hidden shadow-sm border border-light-outline-variant flex flex-col bg-genre-fiction text-paper-ink">
+              <div class="h-1/3 bg-genre-fiction-sub px-3 py-2.5"><span class="font-label text-label-sm uppercase text-paper-ink">Fantasy</span></div>
+              <div class="flex-1 px-3 py-3 flex flex-col justify-between">
+                <p class="font-headline text-headline-sm text-paper-ink">The Hobbit</p>
+                <p class="font-headline text-label-sm small-caps text-paper-ink">J.R.R. Tolkien</p>
+              </div>
+            </div>
+            <div class="flex flex-col gap-gutter-xs flex-1 justify-between">
+              <div>
+                <h3 class="font-headline text-headline-sm text-light-on-surface">The Hobbit</h3>
+                <p class="font-body text-body-md text-light-on-surface-variant">J.R.R. Tolkien</p>
+                <span class="font-label text-label-md text-light-primary tabular-nums">12,99 €</span>
+              </div>
+              <button type="button" class="w-full min-h-11 px-3 py-2 rounded-full bg-light-surface-container-low text-light-on-surface border border-light-outline-variant font-label text-label-md hover:bg-light-primary hover:text-light-on-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2">Add to cart</button>
+            </div>
+          </article>
+
+          <!-- Staff Pick 2 -->
+          <article class="flex flex-col gap-gutter-sm h-full">
+            <div class="aspect-[2/3] rounded-md overflow-hidden shadow-sm border border-light-outline-variant flex flex-col bg-genre-arch text-paper-ink">
+              <div class="h-1/3 bg-genre-arch-sub px-3 py-2.5"><span class="font-label text-label-sm uppercase text-paper-ink">Fantasy</span></div>
+              <div class="flex-1 px-3 py-3 flex flex-col justify-between">
+                <p class="font-headline text-headline-sm text-paper-ink">Piranesi</p>
+                <p class="font-headline text-label-sm small-caps text-paper-ink">Susanna Clarke</p>
+              </div>
+            </div>
+            <div class="flex flex-col gap-gutter-xs flex-1 justify-between">
+              <div>
+                <h3 class="font-headline text-headline-sm text-light-on-surface">Piranesi</h3>
+                <p class="font-body text-body-md text-light-on-surface-variant">Susanna Clarke</p>
+                <span class="font-label text-label-md text-light-primary tabular-nums">13,99 €</span>
+              </div>
+              <button type="button" class="w-full min-h-11 px-3 py-2 rounded-full bg-light-surface-container-low text-light-on-surface border border-light-outline-variant font-label text-label-md hover:bg-light-primary hover:text-light-on-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2">Add to cart</button>
+            </div>
+          </article>
+
+          <!-- Staff Pick 3 -->
+          <article class="flex flex-col gap-gutter-sm h-full">
+            <div class="aspect-[2/3] rounded-md overflow-hidden shadow-sm border border-light-outline-variant flex flex-col bg-genre-essays text-paper-ink">
+              <div class="h-1/3 bg-genre-essays-sub px-3 py-2.5"><span class="font-label text-label-sm uppercase text-paper-ink">Fantasy</span></div>
+              <div class="flex-1 px-3 py-3 flex flex-col justify-between">
+                <p class="font-headline text-headline-sm text-paper-ink">Circe</p>
+                <p class="font-headline text-label-sm small-caps text-paper-ink">Madeline Miller</p>
+              </div>
+            </div>
+            <div class="flex flex-col gap-gutter-xs flex-1 justify-between">
+              <div>
+                <h3 class="font-headline text-headline-sm text-light-on-surface">Circe</h3>
+                <p class="font-body text-body-md text-light-on-surface-variant">Madeline Miller</p>
+                <span class="font-label text-label-md text-light-primary tabular-nums">14,50 €</span>
+              </div>
+              <button type="button" class="w-full min-h-11 px-3 py-2 rounded-full bg-light-surface-container-low text-light-on-surface border border-light-outline-variant font-label text-label-md hover:bg-light-primary hover:text-light-on-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2">Add to cart</button>
+            </div>
+          </article>
+
+          <!-- Staff Pick 4 -->
+          <article class="flex flex-col gap-gutter-sm h-full">
+            <div class="aspect-[2/3] rounded-md overflow-hidden shadow-sm border border-light-outline-variant flex flex-col bg-genre-science text-paper-ink">
+              <div class="h-1/3 bg-genre-science-sub px-3 py-2.5"><span class="font-label text-label-sm uppercase text-paper-ink">Fantasy</span></div>
+              <div class="flex-1 px-3 py-3 flex flex-col justify-between">
+                <p class="font-headline text-headline-sm text-paper-ink">Earthsea</p>
+                <p class="font-headline text-label-sm small-caps text-paper-ink">Ursula K. Le Guin</p>
+              </div>
+            </div>
+            <div class="flex flex-col gap-gutter-xs flex-1 justify-between">
+              <div>
+                <h3 class="font-headline text-headline-sm text-light-on-surface">Earthsea</h3>
+                <p class="font-body text-body-md text-light-on-surface-variant">Ursula K. Le Guin</p>
+                <span class="font-label text-label-md text-light-primary tabular-nums">11,50 €</span>
+              </div>
+              <button type="button" class="w-full min-h-11 px-3 py-2 rounded-full bg-light-surface-container-low text-light-on-surface border border-light-outline-variant font-label text-label-md hover:bg-light-primary hover:text-light-on-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2">Add to cart</button>
+            </div>
+          </article>
+
+          <!-- Staff Pick 5 -->
+          <article class="flex flex-col gap-gutter-sm h-full">
+            <div class="aspect-[2/3] rounded-md overflow-hidden shadow-sm border border-light-outline-variant flex flex-col bg-genre-poetry text-paper-ink">
+              <div class="h-1/3 bg-genre-poetry-sub px-3 py-2.5"><span class="font-label text-label-sm uppercase text-paper-ink">Fantasy</span></div>
+              <div class="flex-1 px-3 py-3 flex flex-col justify-between">
+                <p class="font-headline text-headline-sm text-paper-ink">The Last Unicorn</p>
+                <p class="font-headline text-label-sm small-caps text-paper-ink">Peter S. Beagle</p>
+              </div>
+            </div>
+            <div class="flex flex-col gap-gutter-xs flex-1 justify-between">
+              <div>
+                <h3 class="font-headline text-headline-sm text-light-on-surface">The Last Unicorn</h3>
+                <p class="font-body text-body-md text-light-on-surface-variant">Peter S. Beagle</p>
+                <span class="font-label text-label-md text-light-primary tabular-nums">12,50 €</span>
+              </div>
+              <button type="button" class="w-full min-h-11 px-3 py-2 rounded-full bg-light-surface-container-low text-light-on-surface border border-light-outline-variant font-label text-label-md hover:bg-light-primary hover:text-light-on-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2">Add to cart</button>
+            </div>
+          </article>
+
+          <!-- Staff Pick 6 -->
+          <article class="flex flex-col gap-gutter-sm h-full">
+            <div class="aspect-[2/3] rounded-md overflow-hidden shadow-sm border border-light-outline-variant flex flex-col bg-genre-history text-paper-ink">
+              <div class="h-1/3 bg-genre-history-sub px-3 py-2.5"><span class="font-label text-label-sm uppercase text-paper-ink">Essays</span></div>
+              <div class="flex-1 px-3 py-3 flex flex-col justify-between">
+                <p class="font-headline text-headline-sm text-paper-ink">North Sea</p>
+                <p class="font-headline text-label-sm small-caps text-paper-ink">Maren Solberg</p>
+              </div>
+            </div>
+            <div class="flex flex-col gap-gutter-xs flex-1 justify-between">
+              <div>
+                <h3 class="font-headline text-headline-sm text-light-on-surface">North Sea</h3>
+                <p class="font-body text-body-md text-light-on-surface-variant">Maren Solberg</p>
+                <span class="font-label text-label-md text-light-primary tabular-nums">14,99 €</span>
+              </div>
+              <button type="button" class="w-full min-h-11 px-3 py-2 rounded-full bg-light-surface-container-low text-light-on-surface border border-light-outline-variant font-label text-label-md hover:bg-light-primary hover:text-light-on-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2">Add to cart</button>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- 5. From the German Shelf (4 German Classics) -->
+      <section class="max-w-7xl w-full mx-auto px-gutter-xl py-section flex flex-col gap-gutter-lg border-b border-light-outline-variant">
+        <div class="flex flex-col sm:flex-row sm:items-baseline justify-between gap-gutter-md">
+          <div class="flex flex-col gap-1">
+            <h2 data-design-text-token="headline-lg" class="font-headline text-headline-lg text-light-on-surface">From the German shelf</h2>
+            <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">Classics in English translation</p>
+          </div>
+          <a href="#" class="inline-flex items-center min-h-11 font-label text-label-md text-light-primary underline underline-offset-4 hover:text-light-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary rounded-sm">Browse German Literature →</a>
+        </div>
+
+        <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-gutter-lg items-stretch">
+          <!-- Goethe -->
+          <article class="flex flex-col gap-gutter-md h-full">
+            <div class="aspect-[2/3] rounded-md overflow-hidden shadow-sm border border-light-outline-variant flex flex-col bg-genre-essays text-paper-ink">
+              <div class="h-1/3 bg-genre-essays-sub px-5 py-4"><span class="font-label text-label-sm uppercase text-paper-ink">German Literature</span></div>
+              <div class="flex-1 px-5 py-5 flex flex-col justify-between">
+                <p class="font-headline text-headline-md text-paper-ink">Faust</p>
+                <p class="font-headline text-body-md small-caps text-paper-ink">Johann Wolfgang von Goethe</p>
+              </div>
+            </div>
+            <div class="flex flex-col gap-gutter-sm flex-1 justify-between">
+              <div class="flex items-baseline justify-between gap-2">
+                <div>
+                  <h3 class="font-headline text-headline-sm text-light-on-surface">Faust</h3>
+                  <p class="font-body text-body-md text-light-on-surface-variant">Johann Wolfgang von Goethe</p>
+                </div>
+                <span class="font-label text-label-lg text-light-primary tabular-nums shrink-0">9,99 €</span>
+              </div>
+              <button type="button" class="w-full min-h-11 px-4 py-2 rounded-full bg-light-surface-container-low text-light-on-surface border border-light-outline-variant font-label text-label-md hover:bg-light-primary hover:text-light-on-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2">Add to cart</button>
+            </div>
+          </article>
+
+          <!-- Kafka -->
+          <article class="flex flex-col gap-gutter-md h-full">
+            <div class="aspect-[2/3] rounded-md overflow-hidden shadow-sm border border-light-outline-variant flex flex-col bg-genre-phil text-paper-ink">
+              <div class="h-1/3 bg-genre-phil-sub px-5 py-4"><span class="font-label text-label-sm uppercase text-paper-ink">German Literature</span></div>
+              <div class="flex-1 px-5 py-5 flex flex-col justify-between">
+                <p class="font-headline text-headline-md text-paper-ink">The Metamorphosis</p>
+                <p class="font-headline text-body-md small-caps text-paper-ink">Franz Kafka</p>
+              </div>
+            </div>
+            <div class="flex flex-col gap-gutter-sm flex-1 justify-between">
+              <div class="flex items-baseline justify-between gap-2">
+                <div>
+                  <h3 class="font-headline text-headline-sm text-light-on-surface">The Metamorphosis</h3>
+                  <p class="font-body text-body-md text-light-on-surface-variant">Franz Kafka</p>
+                </div>
+                <span class="font-label text-label-lg text-light-primary tabular-nums shrink-0">8,90 €</span>
+              </div>
+              <button type="button" class="w-full min-h-11 px-4 py-2 rounded-full bg-light-surface-container-low text-light-on-surface border border-light-outline-variant font-label text-label-md hover:bg-light-primary hover:text-light-on-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2">Add to cart</button>
+            </div>
+          </article>
+
+          <!-- Thomas Mann -->
+          <article class="flex flex-col gap-gutter-md h-full">
+            <div class="aspect-[2/3] rounded-md overflow-hidden shadow-sm border border-light-outline-variant flex flex-col bg-genre-arch text-paper-ink">
+              <div class="h-1/3 bg-genre-arch-sub px-5 py-4"><span class="font-label text-label-sm uppercase text-paper-ink">German Literature</span></div>
+              <div class="flex-1 px-5 py-5 flex flex-col justify-between">
+                <p class="font-headline text-headline-md text-paper-ink">The Magic Mountain</p>
+                <p class="font-headline text-body-md small-caps text-paper-ink">Thomas Mann</p>
+              </div>
+            </div>
+            <div class="flex flex-col gap-gutter-sm flex-1 justify-between">
+              <div class="flex items-baseline justify-between gap-2">
+                <div>
+                  <h3 class="font-headline text-headline-sm text-light-on-surface">The Magic Mountain</h3>
+                  <p class="font-body text-body-md text-light-on-surface-variant">Thomas Mann</p>
+                </div>
+                <span class="font-label text-label-lg text-light-primary tabular-nums shrink-0">18,50 €</span>
+              </div>
+              <button type="button" class="w-full min-h-11 px-4 py-2 rounded-full bg-light-surface-container-low text-light-on-surface border border-light-outline-variant font-label text-label-md hover:bg-light-primary hover:text-light-on-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2">Add to cart</button>
+            </div>
+          </article>
+
+          <!-- Hermann Hesse -->
+          <article class="flex flex-col gap-gutter-md h-full">
+            <div class="aspect-[2/3] rounded-md overflow-hidden shadow-sm border border-light-outline-variant flex flex-col bg-genre-history text-paper-ink">
+              <div class="h-1/3 bg-genre-history-sub px-5 py-4"><span class="font-label text-label-sm uppercase text-paper-ink">German Literature</span></div>
+              <div class="flex-1 px-5 py-5 flex flex-col justify-between">
+                <p class="font-headline text-headline-md text-paper-ink">Siddhartha</p>
+                <p class="font-headline text-body-md small-caps text-paper-ink">Hermann Hesse</p>
+              </div>
+            </div>
+            <div class="flex flex-col gap-gutter-sm flex-1 justify-between">
+              <div class="flex items-baseline justify-between gap-2">
+                <div>
+                  <h3 class="font-headline text-headline-sm text-light-on-surface">Siddhartha</h3>
+                  <p class="font-body text-body-md text-light-on-surface-variant">Hermann Hesse</p>
+                </div>
+                <span class="font-label text-label-lg text-light-primary tabular-nums shrink-0">10,50 €</span>
+              </div>
+              <button type="button" class="w-full min-h-11 px-4 py-2 rounded-full bg-light-surface-container-low text-light-on-surface border border-light-outline-variant font-label text-label-md hover:bg-light-primary hover:text-light-on-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2">Add to cart</button>
+            </div>
+          </article>
+        </div>
+      </section>
+
+      <!-- 6. Three Small Promises -->
+      <section aria-label="Bookshop promises" class="max-w-7xl w-full mx-auto px-gutter-xl py-gutter-xl">
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-gutter-lg">
+          <div class="flex items-center gap-gutter-md rounded-lg bg-light-surface-container-low border border-light-outline-variant px-gutter-lg py-gutter-md">
+            <span class="material-symbols-outlined text-light-primary shrink-0" aria-hidden="true">menu_book</span>
+            <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">Browse freely – no account needed</span>
+          </div>
+          <div class="flex items-center gap-gutter-md rounded-lg bg-light-surface-container-low border border-light-outline-variant px-gutter-lg py-gutter-md">
+            <span class="material-symbols-outlined text-light-primary shrink-0" aria-hidden="true">euro</span>
+            <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">Prices in euros</span>
+          </div>
+          <div class="flex items-center gap-gutter-md rounded-lg bg-light-surface-container-low border border-light-outline-variant px-gutter-lg py-gutter-md">
+            <span class="material-symbols-outlined text-light-primary shrink-0" aria-hidden="true">lock</span>
+            <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">Secure payment with Stripe</span>
+          </div>
+        </div>
+      </section>
+    </main>
+
+    <!-- Slim One-Line Footer -->
+    <footer class="border-t border-light-outline-variant bg-light-surface-container-low">
+      <div class="max-w-page mx-auto px-gutter-xl py-gutter-md">
+        <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">Demo store – payments run in Stripe test mode.</span>
+      </div>
+    </footer>
+  </div>
+
+
+</body></html>

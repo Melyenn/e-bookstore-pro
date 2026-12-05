@@ -1,0 +1,328 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>E-Bookstore Pro — Checkout</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'genre-fiction': '#2C4A3E',
+        'genre-fiction-sub': '#1E352C',
+        'genre-arch': '#6E5A47',
+        'genre-arch-sub': '#524132',
+        'genre-essays': '#7A3E3E',
+        'genre-essays-sub': '#5E2B2B',
+        'genre-phil': '#394659',
+        'genre-phil-sub': '#293444',
+        'genre-history': '#6B5636',
+        'genre-history-sub': '#503F25',
+        'genre-poetry': '#584B63',
+        'genre-poetry-sub': '#41364A',
+        'genre-science': '#2F525C',
+        'genre-science-sub': '#203C44',
+        'paper-ink': '#F7F3EB',
+        'light-primary': '#0B3324',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#244A39',
+        'light-on-primary-container': '#E3EBE6',
+        'light-secondary': '#536259',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#E3EBE6',
+        'light-on-secondary-container': '#1E1B18',
+        'light-tertiary': '#472221',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#613736',
+        'light-on-tertiary-container': '#FFEDEB',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F7F3EB',
+        'light-on-background': '#1E1B18',
+        'light-surface': '#F7F3EB',
+        'light-surface-dim': '#DFD8CA',
+        'light-surface-bright': '#FAF7F0',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#EFE9DD',
+        'light-surface-container': '#E8E1D3',
+        'light-surface-container-high': '#DFD8CA',
+        'light-surface-container-highest': '#D6CEBF',
+        'light-on-surface': '#1E1B18',
+        'light-surface-variant': '#E3EBE6',
+        'light-on-surface-variant': '#4A443D',
+        'light-outline': '#635B52',
+        'light-outline-variant': '#DFD8CA',
+        'light-inverse-surface': '#2F312F',
+        'light-inverse-on-surface': '#F7F3EB',
+        'light-inverse-primary': '#A6D0B9',
+        'dark-primary': '#A6D0B9',
+        'dark-on-primary': '#0F3727',
+        'dark-primary-container': '#244A39',
+        'dark-on-primary-container': '#E3EBE6',
+        'dark-secondary': '#BACAC0',
+        'dark-on-secondary': '#25342C',
+        'dark-secondary-container': '#3E4C44',
+        'dark-on-secondary-container': '#E3EBE6',
+        'dark-tertiary': '#F4B8B5',
+        'dark-on-tertiary': '#4C2525',
+        'dark-tertiary-container': '#613736',
+        'dark-on-tertiary-container': '#FFEDEB',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#161816',
+        'dark-on-background': '#E8E4DC',
+        'dark-surface': '#161816',
+        'dark-surface-dim': '#121412',
+        'dark-surface-bright': '#2A2D2A',
+        'dark-surface-container-lowest': '#0E100E',
+        'dark-surface-container-low': '#1E211E',
+        'dark-surface-container': '#242724',
+        'dark-surface-container-high': '#2E312E',
+        'dark-surface-container-highest': '#383B38',
+        'dark-on-surface': '#E8E4DC',
+        'dark-surface-variant': '#383D39',
+        'dark-on-surface-variant': '#C7C2B8',
+        'dark-outline': '#9B948A',
+        'dark-outline-variant': '#3D423E',
+        'dark-inverse-surface': '#E8E4DC',
+        'dark-inverse-on-surface': '#1E1B18',
+        'dark-inverse-primary': '#244A39',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '8px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '32px',
+        'header': '72px',
+        'control': '48px',
+        'cover-anchor': '120px',
+      },
+      maxWidth: {
+        'page': '1120px',
+        'search': '480px',
+        'col-main': '640px',
+        'col-side': '400px',
+        'form-card': '440px',
+      },
+      fontFamily: {
+        'display': ['"Newsreader"', 'sans-serif'],
+        'headline': ['"Newsreader"', 'sans-serif'],
+        'body': ['"Lato"', 'sans-serif'],
+        'label': ['"Lato"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '48px', letterSpacing: '-0.4px', fontWeight: '500' }],
+        'display-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.2px', fontWeight: '500' }],
+        'total-lg': ['32px', { lineHeight: '38px', letterSpacing: '-0.2px', fontWeight: '500' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.2px', fontWeight: '500' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '500' }],
+        'headline-sm': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-lg': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['16px', { lineHeight: '22px', letterSpacing: '0.1px', fontWeight: '700' }],
+        'label-md': ['14px', { lineHeight: '20px', letterSpacing: '0.2px', fontWeight: '700' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.6px', fontWeight: '700' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&amp;family=Lato:wght@400;700&amp;family=Red+Hat+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    .small-caps { font-variant: small-caps; letter-spacing: 0.08em; }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Checkout Header (Logo + Back to cart) -->
+    <header class="border-b border-light-outline-variant bg-light-surface sticky top-0 z-30">
+      <div class="max-w-page mx-auto px-gutter-xl min-h-header flex items-center justify-between gap-gutter-lg">
+        <a href="#" class="inline-flex items-center min-h-control px-1 rounded-sm font-headline text-headline-md text-light-on-surface hover:text-light-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2">
+          <span data-design-text-token="headline-md">E-Bookstore Pro</span>
+        </a>
+
+        <a href="#" class="inline-flex items-center gap-1.5 min-h-control px-3 font-label text-label-md text-light-primary underline underline-offset-4 hover:text-light-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2 rounded-sm">
+          <span class="material-symbols-outlined" aria-hidden="true">arrow_back</span>
+          <span data-design-text-token="label-md">Back to cart</span>
+        </a>
+      </div>
+    </header>
+
+    <!-- Main Two-Column Checkout (No page header band) -->
+    <main class="flex-1 max-w-page w-full mx-auto px-gutter-xl pt-section pb-section flex flex-col gap-gutter-xl">
+      <!-- Step Indicator -->
+      <nav aria-label="Checkout progress" class="flex items-center gap-gutter-sm font-label text-label-md text-light-on-surface-variant">
+        <span>1 Cart</span>
+        <span aria-hidden="true">—</span>
+        <span class="text-light-primary font-bold" aria-current="step">2 Payment</span>
+        <span aria-hidden="true">—</span>
+        <span>3 Done</span>
+      </nav>
+
+      <div class="flex flex-col lg:flex-row items-start justify-between gap-section">
+        <!-- Left Column: Payment Card (~640px) -->
+        <section class="w-full lg:max-w-col-main flex flex-col gap-gutter-lg" aria-label="Payment details">
+          <form class="rounded-xl bg-light-surface-container-lowest border border-light-outline-variant shadow-sm p-gutter-xl flex flex-col gap-gutter-lg" onsubmit="return false;">
+            <h1 data-design-text-token="display-lg" class="font-display text-display-lg text-light-on-surface">
+              Payment
+            </h1>
+
+            <!-- Stripe-style Payment Element Group -->
+            <fieldset class="flex flex-col gap-gutter-xs">
+              <legend class="sr-only">Card details</legend>
+
+              <div class="rounded-xl bg-light-surface border border-light-outline overflow-hidden">
+                <!-- Card Number -->
+                <div class="border-b border-light-outline-variant px-gutter-md py-gutter-sm flex flex-col gap-1">
+                  <label for="card-number" data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">
+                    Card number
+                  </label>
+                  <div class="relative flex items-center">
+                    <input id="card-number" type="text" inputmode="numeric" value="4000 0000 0000 0002" class="w-full min-h-control border-0 bg-transparent p-0 pr-10 font-mono text-body-md text-light-on-surface tabular-nums focus:ring-0 focus-visible:outline-none">
+                    <span class="material-symbols-outlined text-light-on-surface-variant absolute right-0 pointer-events-none" aria-hidden="true">credit_card</span>
+                  </div>
+                </div>
+
+                <!-- Expiry & CVC -->
+                <div class="grid grid-cols-2 divide-x divide-light-outline-variant">
+                  <div class="px-gutter-md py-gutter-sm flex flex-col gap-1">
+                    <label for="card-expiry" data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">
+                      Expiry date
+                    </label>
+                    <input id="card-expiry" type="text" inputmode="numeric" value="04 / 28" placeholder="MM / YY" class="w-full min-h-control border-0 bg-transparent p-0 font-mono text-body-md text-light-on-surface tabular-nums focus:ring-0 focus-visible:outline-none">
+                  </div>
+
+                  <div class="px-gutter-md py-gutter-sm flex flex-col gap-1">
+                    <label for="card-cvc" data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface-variant">
+                      CVC
+                    </label>
+                    <input id="card-cvc" type="text" inputmode="numeric" value="424" placeholder="123" class="w-full min-h-control border-0 bg-transparent p-0 font-mono text-body-md text-light-on-surface tabular-nums focus:ring-0 focus-visible:outline-none">
+                  </div>
+                </div>
+              </div>
+            </fieldset>
+
+            <!-- Muted Error Banner with Darker Left Border -->
+            <div role="alert" class="rounded-md bg-light-error-container border-l-4 border-light-error px-gutter-md py-gutter-md flex items-center gap-gutter-sm text-light-on-error-container">
+              <span class="material-symbols-outlined shrink-0" aria-hidden="true">error</span>
+              <span data-design-text-token="body-md" class="font-body text-body-md font-bold">
+                Your card was declined. Please try another card.
+              </span>
+            </div>
+
+            <!-- Primary CTA + One Lock Line -->
+            <div class="flex flex-col gap-gutter-sm">
+              <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" class="w-full min-h-control px-6 py-3 rounded-full bg-light-primary text-light-on-primary font-label text-label-lg tabular-nums hover:bg-light-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2 transition-colors duration-state-change ease-state-change">
+                <span data-design-text-token="label-lg">Pay 40,97 €</span>
+              </button>
+
+              <div class="flex items-start gap-2 text-light-on-surface-variant pt-1">
+                <span class="material-symbols-outlined text-light-primary shrink-0 mt-0.5" aria-hidden="true">lock</span>
+                <p data-design-text-token="body-md" class="font-body text-body-md">
+                  Payments are processed securely by Stripe. Test mode – no real money is charged.
+                </p>
+              </div>
+            </div>
+          </form>
+        </section>
+
+        <!-- Right Column: Sticky Order Summary (~400px) -->
+        <aside class="w-full lg:max-w-col-side lg:sticky lg:top-24 rounded-xl bg-light-surface-container-lowest border border-light-outline-variant shadow-sm p-gutter-xl flex flex-col gap-gutter-lg" aria-label="Order summary">
+          <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">
+            Order summary
+          </h2>
+
+          <div class="flex flex-col divide-y divide-light-outline-variant border-t border-light-outline-variant">
+            <!-- Book 1 (56x84px cover) -->
+            <div class="py-gutter-md flex items-center justify-between gap-gutter-md">
+              <div class="flex items-center gap-gutter-md min-w-0">
+                <div class="w-14 aspect-[2/3] rounded-sm overflow-hidden border border-light-outline-variant bg-genre-fiction text-paper-ink flex flex-col shrink-0" aria-hidden="true">
+                  <div class="h-1/3 bg-genre-fiction-sub"></div>
+                  <div class="flex-1 p-1.5 flex flex-col justify-between">
+                    <span class="font-headline text-label-sm leading-none text-paper-ink">Hobbit</span>
+                  </div>
+                </div>
+                <div class="min-w-0">
+                  <p data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface">The Hobbit</p>
+                  <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant tabular-nums">2 × 12,99 €</p>
+                </div>
+              </div>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface tabular-nums shrink-0">25,98 €</span>
+            </div>
+
+            <!-- Book 2 (56x84px cover) -->
+            <div class="py-gutter-md flex items-center justify-between gap-gutter-md">
+              <div class="flex items-center gap-gutter-md min-w-0">
+                <div class="w-14 aspect-[2/3] rounded-sm overflow-hidden border border-light-outline-variant bg-genre-poetry text-paper-ink flex flex-col shrink-0" aria-hidden="true">
+                  <div class="h-1/3 bg-genre-poetry-sub"></div>
+                  <div class="flex-1 p-1.5 flex flex-col justify-between">
+                    <span class="font-headline text-label-sm leading-none text-paper-ink">Ende</span>
+                  </div>
+                </div>
+                <div class="min-w-0">
+                  <p data-design-text-token="headline-sm" class="font-headline text-headline-sm text-light-on-surface">The Neverending Story</p>
+                  <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant tabular-nums">1 × 14,99 €</p>
+                </div>
+              </div>
+              <span data-design-text-token="label-lg" class="font-label text-label-lg text-light-on-surface tabular-nums shrink-0">14,99 €</span>
+            </div>
+          </div>
+
+          <!-- Total (32px serif) -->
+          <div class="pt-gutter-md border-t border-light-outline-variant flex items-baseline justify-between gap-gutter-sm">
+            <span data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">Total</span>
+            <span data-design-text-token="total-lg" class="font-headline text-total-lg text-light-primary tabular-nums">40,97 €</span>
+          </div>
+        </aside>
+      </div>
+    </main>
+
+    <!-- Slim One-Line Footer -->
+    <footer class="border-t border-light-outline-variant bg-light-surface-container-low">
+      <div class="max-w-page mx-auto px-gutter-xl py-gutter-md">
+        <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">Demo store – payments run in Stripe test mode.</span>
+      </div>
+    </footer>
+  </div>
+
+
+</body></html>

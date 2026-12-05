@@ -1,0 +1,343 @@
+<!DOCTYPE html><html lang="en"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>E-Bookstore Pro — Create Account (Step 1)</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'genre-fiction': '#2C4A3E',
+        'genre-fiction-sub': '#1E352C',
+        'genre-arch': '#6E5A47',
+        'genre-arch-sub': '#524132',
+        'genre-essays': '#7A3E3E',
+        'genre-essays-sub': '#5E2B2B',
+        'genre-phil': '#394659',
+        'genre-phil-sub': '#293444',
+        'genre-history': '#6B5636',
+        'genre-history-sub': '#503F25',
+        'genre-poetry': '#584B63',
+        'genre-poetry-sub': '#41364A',
+        'genre-science': '#2F525C',
+        'genre-science-sub': '#203C44',
+        'paper-ink': '#F7F3EB',
+        'light-primary': '#0B3324',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#244A39',
+        'light-on-primary-container': '#E3EBE6',
+        'light-secondary': '#536259',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#E3EBE6',
+        'light-on-secondary-container': '#1E1B18',
+        'light-tertiary': '#472221',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#613736',
+        'light-on-tertiary-container': '#FFEDEB',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F7F3EB',
+        'light-on-background': '#1E1B18',
+        'light-surface': '#F7F3EB',
+        'light-surface-dim': '#DFD8CA',
+        'light-surface-bright': '#FAF7F0',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#EFE9DD',
+        'light-surface-container': '#E8E1D3',
+        'light-surface-container-high': '#DFD8CA',
+        'light-surface-container-highest': '#D6CEBF',
+        'light-on-surface': '#1E1B18',
+        'light-surface-variant': '#E3EBE6',
+        'light-on-surface-variant': '#4A443D',
+        'light-outline': '#635B52',
+        'light-outline-variant': '#DFD8CA',
+        'light-inverse-surface': '#2F312F',
+        'light-inverse-on-surface': '#F7F3EB',
+        'light-inverse-primary': '#A6D0B9',
+        'dark-primary': '#A6D0B9',
+        'dark-on-primary': '#0F3727',
+        'dark-primary-container': '#244A39',
+        'dark-on-primary-container': '#E3EBE6',
+        'dark-secondary': '#BACAC0',
+        'dark-on-secondary': '#25342C',
+        'dark-secondary-container': '#3E4C44',
+        'dark-on-secondary-container': '#E3EBE6',
+        'dark-tertiary': '#F4B8B5',
+        'dark-on-tertiary': '#4C2525',
+        'dark-tertiary-container': '#613736',
+        'dark-on-tertiary-container': '#FFEDEB',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#161816',
+        'dark-on-background': '#E8E4DC',
+        'dark-surface': '#161816',
+        'dark-surface-dim': '#121412',
+        'dark-surface-bright': '#2A2D2A',
+        'dark-surface-container-lowest': '#0E100E',
+        'dark-surface-container-low': '#1E211E',
+        'dark-surface-container': '#242724',
+        'dark-surface-container-high': '#2E312E',
+        'dark-surface-container-highest': '#383B38',
+        'dark-on-surface': '#E8E4DC',
+        'dark-surface-variant': '#383D39',
+        'dark-on-surface-variant': '#C7C2B8',
+        'dark-outline': '#9B948A',
+        'dark-outline-variant': '#3D423E',
+        'dark-inverse-surface': '#E8E4DC',
+        'dark-inverse-on-surface': '#1E1B18',
+        'dark-inverse-primary': '#244A39',
+      },
+      borderRadius: {
+        'sm': '4px',
+        'DEFAULT': '8px',
+        'md': '8px',
+        'lg': '12px',
+        'xl': '16px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '16px',
+        'gutter-lg': '24px',
+        'gutter-xl': '32px',
+        'section': '48px',
+        'page-margin': '32px',
+        'header': '72px',
+        'control': '48px',
+        'cover-anchor': '120px',
+      },
+      maxWidth: {
+        'page': '1120px',
+        'search': '480px',
+        'col-main': '640px',
+        'col-side': '400px',
+        'form-card': '440px',
+      },
+      fontFamily: {
+        'display': ['"Newsreader"', 'sans-serif'],
+        'headline': ['"Newsreader"', 'sans-serif'],
+        'body': ['"Lato"', 'sans-serif'],
+        'label': ['"Lato"', 'sans-serif'],
+        'mono': ['"Red Hat Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['40px', { lineHeight: '48px', letterSpacing: '-0.4px', fontWeight: '500' }],
+        'display-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.2px', fontWeight: '500' }],
+        'total-lg': ['32px', { lineHeight: '38px', letterSpacing: '-0.2px', fontWeight: '500' }],
+        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.2px', fontWeight: '500' }],
+        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '500' }],
+        'headline-sm': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '500' }],
+        'body-lg': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['16px', { lineHeight: '22px', letterSpacing: '0.1px', fontWeight: '700' }],
+        'label-md': ['14px', { lineHeight: '20px', letterSpacing: '0.2px', fontWeight: '700' }],
+        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.6px', fontWeight: '700' }],
+        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+      },
+      transitionDuration: {
+        'state-change': '150ms',
+        'surface-enter': '220ms',
+        'surface-exit': '150ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,400;0,6..72,500;0,6..72,600;1,6..72,400&amp;family=Lato:wght@400;700&amp;family=Red+Hat+Mono:wght@400;500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined { display: inline-block; width: 1em; height: 1em; line-height: 1 !important; box-sizing: content-box; overflow: hidden; white-space: nowrap; direction: ltr; vertical-align: middle; }
+    .small-caps { font-variant: small-caps; letter-spacing: 0.08em; }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-[1024px] flex flex-col" data-stitch-vh="min-h-[1024px]===min-h-screen">
+    <!-- Shared 72px Header -->
+    <header class="border-b border-light-outline-variant bg-light-surface sticky top-0 z-30">
+      <div class="max-w-page mx-auto px-gutter-xl min-h-header flex items-center justify-between gap-gutter-lg">
+        <a href="#" class="inline-flex items-center min-h-control px-1 rounded-sm font-headline text-headline-md text-light-on-surface hover:text-light-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2 shrink-0">
+          <span data-design-text-token="headline-md">E-Bookstore Pro</span>
+        </a>
+
+        <form data-component-id="searchbar-standard" data-component-type="searchbar" data-component-variant="standard" role="search" class="relative flex items-center w-full max-w-search" onsubmit="return false;">
+          <span class="material-symbols-outlined text-light-outline absolute left-4 pointer-events-none" aria-hidden="true">search</span>
+          <input type="search" aria-label="Search by title or author" placeholder="Search by title or author" class="w-full min-h-control rounded-full bg-light-surface-container-low border border-light-outline-variant pl-11 pr-4 py-2 font-body text-body-md text-light-on-surface placeholder:text-light-outline focus-visible:outline-none focus-visible:border-light-primary focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2">
+        </form>
+
+        <div class="flex items-center justify-end gap-gutter-sm shrink-0">
+          <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" aria-label="Cart with 1 item" class="inline-flex items-center justify-center gap-2 min-h-control px-4 py-2 rounded-full bg-light-surface-container-low text-light-on-surface border border-light-outline-variant font-label text-label-md hover:border-light-primary focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2">
+            <span class="material-symbols-outlined text-light-primary" aria-hidden="true">shopping_bag</span>
+            <span data-design-text-token="label-md">Cart</span>
+            <span class="inline-flex items-center justify-center min-w-6 h-6 px-1.5 rounded-full bg-light-primary text-light-on-primary font-label text-label-sm tabular-nums">1</span>
+          </button>
+          <a href="#" class="inline-flex items-center justify-center min-h-control px-3 py-2 rounded-full text-light-on-surface font-label text-label-md hover:bg-light-surface-container-low focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2">
+            <span data-design-text-token="label-md">Log in</span>
+          </a>
+          <a href="#" class="inline-flex items-center justify-center min-h-control px-4 py-2 rounded-full bg-light-primary text-light-on-primary font-label text-label-md hover:bg-light-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2 transition-colors duration-state-change ease-state-change">
+            <span data-design-text-token="label-md">Sign up</span>
+          </a>
+        </div>
+      </div>
+    </header>
+
+    <!-- Split-Screen Form Layout -->
+    <main class="flex-1 max-w-page w-full mx-auto px-gutter-xl pt-section pb-section flex items-center">
+      <div class="w-full grid grid-cols-1 lg:grid-cols-12 items-center gap-section">
+        <!-- Left Half: Visual Panel with Stacked Typographic Covers -->
+        <aside class="lg:col-span-6 rounded-xl bg-light-surface-container-low border border-light-outline-variant p-gutter-xl flex flex-col items-center justify-center text-center gap-gutter-xl min-h-96" aria-hidden="true">
+          <div class="relative flex items-center justify-center h-56 w-full">
+            <div class="w-cover-anchor aspect-[2/3] rounded-md shadow-md border border-light-outline-variant bg-genre-phil text-paper-ink flex flex-col -rotate-6 -translate-x-16 translate-y-2">
+              <div class="h-1/3 bg-genre-phil-sub px-3 py-2">
+                <span class="font-label text-label-sm uppercase text-paper-ink">Philosophy</span>
+              </div>
+              <div class="flex-1 px-3 py-2 flex flex-col justify-between text-left">
+                <p class="font-headline text-label-lg text-paper-ink">Ethics of Attention</p>
+                <p class="font-headline text-label-sm small-caps text-paper-ink">Weber</p>
+              </div>
+            </div>
+
+            <div class="w-cover-anchor aspect-[2/3] rounded-md shadow-lg border border-light-outline-variant bg-genre-essays text-paper-ink flex flex-col z-10">
+              <div class="h-1/3 bg-genre-essays-sub px-3 py-2">
+                <span class="font-label text-label-sm uppercase text-paper-ink">German Lit</span>
+              </div>
+              <div class="flex-1 px-3 py-2 flex flex-col justify-between text-left">
+                <p class="font-headline text-label-lg text-paper-ink">Faust</p>
+                <p class="font-headline text-label-sm small-caps text-paper-ink">Goethe</p>
+              </div>
+            </div>
+
+            <div class="w-cover-anchor aspect-[2/3] rounded-md shadow-md border border-light-outline-variant bg-genre-fiction text-paper-ink flex flex-col rotate-6 translate-x-16 translate-y-2">
+              <div class="h-1/3 bg-genre-fiction-sub px-3 py-2">
+                <span class="font-label text-label-sm uppercase text-paper-ink">Fantasy</span>
+              </div>
+              <div class="flex-1 px-3 py-2 flex flex-col justify-between text-left">
+                <p class="font-headline text-label-lg text-paper-ink">The Hobbit</p>
+                <p class="font-headline text-label-sm small-caps text-paper-ink">Tolkien</p>
+              </div>
+            </div>
+          </div>
+
+          <p class="font-headline text-headline-md text-light-on-surface max-w-sm text-balance">
+            A quiet shelf of digital editions, ready whenever you are.
+          </p>
+        </aside>
+
+        <!-- Right Half: Centered 440px Form Card -->
+        <div class="lg:col-span-6 flex justify-center">
+          <div class="w-full max-w-form-card rounded-xl bg-light-surface-container-lowest border border-light-outline-variant shadow-sm overflow-hidden">
+            <!-- Context Banner (56x84px Cover) -->
+            <div class="bg-light-surface-container-low border-b border-light-outline-variant px-gutter-lg py-gutter-md flex items-center gap-gutter-md">
+              <div class="w-14 aspect-[2/3] rounded-sm overflow-hidden border border-light-outline-variant bg-genre-essays text-paper-ink flex flex-col shrink-0" aria-hidden="true">
+                <div class="h-1/3 bg-genre-essays-sub"></div>
+                <div class="flex-1 p-1.5 flex flex-col justify-between">
+                  <span class="font-headline text-label-sm leading-none text-paper-ink">Faust</span>
+                </div>
+              </div>
+              <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface">
+                Create an account to add <span class="font-bold">&#39;Faust&#39;</span> to your cart.
+              </p>
+            </div>
+
+            <!-- Card Body -->
+            <div class="p-gutter-xl flex flex-col gap-gutter-lg">
+              <div class="flex flex-col gap-gutter-xs">
+                <span data-design-text-token="label-md" class="font-label text-label-md text-light-primary">Step 1 of 2 · Account</span>
+                <h2 data-design-text-token="headline-md" class="font-headline text-headline-md text-light-on-surface">Create your account</h2>
+              </div>
+
+              <form class="flex flex-col gap-gutter-md" onsubmit="return false;">
+                <!-- Email Field (Error State) -->
+                <div class="flex flex-col gap-1.5">
+                  <label for="signup-email" data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">
+                    Email address
+                  </label>
+                  <input id="signup-email" type="email" value="anna.mueller@example.de" aria-invalid="true" aria-describedby="email-error" class="w-full min-h-control rounded-md bg-light-surface border-2 border-light-error px-3.5 py-2 font-body text-body-md text-light-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2">
+                  <div id="email-error" role="alert" class="rounded-md bg-light-error-container border-l-4 border-light-error px-gutter-md py-gutter-sm flex items-start gap-2 text-light-on-error-container">
+                    <span class="material-symbols-outlined shrink-0 mt-0.5" aria-hidden="true">error</span>
+                    <p data-design-text-token="body-md" class="font-body text-body-md">
+                      This email already has an account. <a href="#" class="font-bold underline underline-offset-4 hover:text-light-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary rounded-sm">Log in instead?</a>
+                    </p>
+                  </div>
+                </div>
+
+                <!-- Password Field with Show/Hide Toggle -->
+                <div class="flex flex-col gap-1.5">
+                  <label for="signup-password" data-design-text-token="label-md" class="font-label text-label-md text-light-on-surface">
+                    Password
+                  </label>
+                  <div class="relative flex items-center">
+                    <input id="signup-password" type="password" value="••••••••••" aria-describedby="password-hint" class="w-full min-h-control rounded-md bg-light-surface border border-light-outline px-3.5 pr-12 py-2 font-body text-body-md text-light-on-surface focus-visible:outline-none focus-visible:border-light-primary focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2">
+                    <button id="toggle-password" type="button" aria-label="Show password" aria-pressed="false" class="absolute right-1 inline-flex items-center justify-center min-w-control min-h-control rounded-md text-light-on-surface-variant hover:text-light-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+                      <span id="toggle-password-icon" class="material-symbols-outlined" aria-hidden="true">visibility</span>
+                    </button>
+                  </div>
+                  <p id="password-hint" data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">
+                    At least 8 characters
+                  </p>
+                </div>
+
+                <!-- Primary CTA -->
+                <button data-component-id="button-primary" data-component-type="button" data-component-variant="primary" type="submit" class="w-full min-h-control px-6 py-3 mt-gutter-xs rounded-full bg-light-primary text-light-on-primary font-label text-label-lg hover:bg-light-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2 transition-colors duration-state-change ease-state-change">
+                  <span data-design-text-token="label-lg">Send verification code</span>
+                </button>
+              </form>
+
+              <!-- Log in Link -->
+              <div class="pt-gutter-sm border-t border-light-outline-variant text-center">
+                <p data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">
+                  Already have an account?
+                  <a href="#" class="font-label text-label-md text-light-primary underline underline-offset-4 hover:text-light-primary-container focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2 rounded-sm">Log in</a>
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+
+    <!-- Slim One-Line Footer -->
+    <footer class="border-t border-light-outline-variant bg-light-surface-container-low">
+      <div class="max-w-page mx-auto px-gutter-xl py-gutter-md">
+        <span data-design-text-token="body-md" class="font-body text-body-md text-light-on-surface-variant">Demo store – payments run in Stripe test mode.</span>
+      </div>
+    </footer>
+  </div>
+
+  <script>
+    (function () {
+      const toggleBtn = document.getElementById('toggle-password');
+      const pwInput = document.getElementById('signup-password');
+      const icon = document.getElementById('toggle-password-icon');
+      toggleBtn.addEventListener('click', () => {
+        const isPassword = pwInput.type === 'password';
+        pwInput.type = isPassword ? 'text' : 'password';
+        icon.textContent = isPassword ? 'visibility_off' : 'visibility';
+        toggleBtn.setAttribute('aria-label', isPassword ? 'Hide password' : 'Show password');
+        toggleBtn.setAttribute('aria-pressed', isPassword ? 'true' : 'false');
+      });
+    })();
+  </script>
+
+
+</body></html>
