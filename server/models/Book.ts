@@ -24,6 +24,8 @@ export interface BookDoc {
   priceCents: number;
   currency: 'EUR';
   coverImage: string | null;
+  /** ISBN-13s of this book's editions, best first, for the "Read a sample" viewer (scripts/fetch-previews.ts). */
+  previewIsbns: string[];
 }
 
 const bookSchema = new Schema<BookDoc>(
@@ -44,6 +46,7 @@ const bookSchema = new Schema<BookDoc>(
     priceCents: { type: Number, required: true, min: 0 },
     currency: { type: String, required: true, enum: ['EUR'], default: 'EUR' },
     coverImage: { type: String, default: null },
+    previewIsbns: { type: [String], default: [] },
   },
   { versionKey: false },
 );
@@ -53,7 +56,7 @@ export const Book: Model<BookDoc> = (models.Book as Model<BookDoc>) || model<Boo
 /** Public JSON shape (API contract §5.1). */
 /** Book page shape: the list fields plus the description. */
 export function toPublicBookDetail(b: BookDoc) {
-  return { ...toPublicBook(b), description: b.description ?? '', publishedDate: b.publishedDate ?? null, publisher: b.publisher ?? null };
+  return { ...toPublicBook(b), description: b.description ?? '', publishedDate: b.publishedDate ?? null, publisher: b.publisher ?? null, previewIsbns: b.previewIsbns ?? [] };
 }
 
 export function toPublicBook(b: BookDoc) {

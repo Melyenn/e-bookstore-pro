@@ -15,7 +15,7 @@ export function BestsellerMark({ className = '' }: { className?: string }) {
       title="Bestseller"
       className={`inline-flex items-center justify-center w-8 h-8 rounded-full bg-light-tertiary-container text-light-on-tertiary-container shadow-md ring-2 ring-light-surface ${className}`}
     >
-      <Icon name="local_fire_department" className="text-[20px]" />
+      <Icon name="local_fire_department" className="text-[1.25rem]" />
       <span className="sr-only">Bestseller</span>
     </span>
   );

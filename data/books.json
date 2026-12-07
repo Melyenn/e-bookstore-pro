@@ -23,7 +23,8 @@
       "publisher": "Entangled: Red Tower Books",
       "cover_image": "/covers/72-onyx-storm.jpg",
       "goodreads_list": "Overall",
-      "goodreads_rank": 1
+      "goodreads_rank": 1,
+      "preview_isbns": []
     },
     {
       "id": 73,
@@ -38,7 +39,8 @@
       "publisher": "Scholastic Press",
       "cover_image": "/covers/73-sunrise-on-the-reaping.jpg",
       "goodreads_list": "Overall",
-      "goodreads_rank": 2
+      "goodreads_rank": 2,
+      "preview_isbns": ["9788427249974"]
     },
     {
       "id": 74,
@@ -53,7 +55,8 @@
       "publisher": "Entangled: Red Tower Books",
       "cover_image": "/covers/74-fourth-wing.jpg",
       "goodreads_list": "Overall",
-      "goodreads_rank": 3
+      "goodreads_rank": 3,
+      "preview_isbns": ["9781649374080"]
     },
     {
       "id": 75,
@@ -68,7 +71,8 @@
       "publisher": "Entangled: Red Tower Books",
       "cover_image": "/covers/75-iron-flame.jpg",
       "goodreads_list": "Overall",
-      "goodreads_rank": 4
+      "goodreads_rank": 4,
+      "preview_isbns": []
     },
     {
       "id": 76,
@@ -83,7 +87,8 @@
       "publisher": "Bookouture",
       "cover_image": "/covers/76-the-housemaid.jpg",
       "goodreads_list": "Overall",
-      "goodreads_rank": 5
+      "goodreads_rank": 5,
+      "preview_isbns": []
     },
     {
       "id": 77,
@@ -98,7 +103,8 @@
       "publisher": "Henry Holt and Co.",
       "cover_image": "/covers/77-the-wedding-people.jpg",
       "goodreads_list": "Overall",
-      "goodreads_rank": 6
+      "goodreads_rank": 6,
+      "preview_isbns": ["9781250899569"]
     },
     {
       "id": 78,
@@ -113,7 +119,8 @@
       "publisher": "Berkley",
       "cover_image": "/covers/78-great-big-beautiful-life.jpg",
       "goodreads_list": "Overall",
-      "goodreads_rank": 7
+      "goodreads_rank": 7,
+      "preview_isbns": ["9780593441299", "9789044370218", "9798217067541"]
     },
     {
       "id": 79,
@@ -128,7 +135,8 @@
       "publisher": "Poisoned Pen Press",
       "cover_image": "/covers/79-the-crash.jpg",
       "goodreads_list": "Overall",
-      "goodreads_rank": 8
+      "goodreads_rank": 8,
+      "preview_isbns": []
     },
     {
       "id": 80,
@@ -143,7 +151,8 @@
       "publisher": "Ballantine Books",
       "cover_image": "/covers/80-atmosphere.jpg",
       "goodreads_list": "Overall",
-      "goodreads_rank": 9
+      "goodreads_rank": 9,
+      "preview_isbns": ["9780385695824", "9780593158715"]
     },
     {
       "id": 81,
@@ -158,7 +167,8 @@
       "publisher": "Independently published (Forever edition December 3, 2024)",
       "cover_image": "/covers/81-quicksilver.jpg",
       "goodreads_list": "Overall",
-      "goodreads_rank": 10
+      "goodreads_rank": 10,
+      "preview_isbns": []
     },
     {
       "id": 82,
@@ -173,7 +183,8 @@
       "publisher": "Berkley",
       "cover_image": "/covers/82-deep-end.jpg",
       "goodreads_list": "Overall",
-      "goodreads_rank": 11
+      "goodreads_rank": 11,
+      "preview_isbns": ["9780593550441", "9780593550458", "9780593641057"]
     },
     {
       "id": 83,
@@ -188,7 +199,8 @@
       "publisher": "Forever",
       "cover_image": "/covers/83-say-you-ll-remember-me.jpg",
       "goodreads_list": "Overall",
-      "goodreads_rank": 12
+      "goodreads_rank": 12,
+      "preview_isbns": []
     },
     {
       "id": 84,
@@ -203,7 +215,8 @@
       "publisher": "Ecco",
       "goodreads_list": "Fiction",
       "goodreads_rank": 2,
-      "cover_image": "/covers/84-remarkably-bright-creatures.jpg"
+      "cover_image": "/covers/84-remarkably-bright-creatures.jpg",
+      "preview_isbns": ["9780063204171"]
     },
     {
       "id": 85,
@@ -218,7 +231,8 @@
       "publisher": "William Morrow",
       "goodreads_list": "Fiction",
       "goodreads_rank": 3,
-      "cover_image": "/covers/85-yellowface.jpg"
+      "cover_image": "/covers/85-yellowface.jpg",
+      "preview_isbns": ["9780008532796", "9780063250840"]
     },
     {
       "id": 86,
@@ -233,7 +247,8 @@
       "publisher": "St. Martin's Press",
       "goodreads_list": "Historical Fiction",
       "goodreads_rank": 2,
-      "cover_image": "/covers/86-the-women.jpg"
+      "cover_image": "/covers/86-the-women.jpg",
+      "preview_isbns": ["9781250178657"]
     },
     {
       "id": 87,
@@ -248,7 +263,8 @@
       "publisher": "Doubleday",
       "goodreads_list": "Historical Fiction",
       "goodreads_rank": 5,
-      "cover_image": "/covers/87-james.jpg"
+      "cover_image": "/covers/87-james.jpg",
+      "preview_isbns": ["9780385550376", "9780593686867"]
     },
     {
       "id": 88,
@@ -263,7 +279,8 @@
       "publisher": "Riverhead Books",
       "goodreads_list": "Mystery & Thriller",
       "goodreads_rank": 4,
-      "cover_image": "/covers/88-the-god-of-the-woods.jpg"
+      "cover_image": "/covers/88-the-god-of-the-woods.jpg",
+      "preview_isbns": ["9780008663810", "9780593418925", "9780593418932"]
     },
     {
       "id": 89,
@@ -278,7 +295,8 @@
       "publisher": "Celadon Books",
       "goodreads_list": "Mystery & Thriller",
       "goodreads_rank": 7,
-      "cover_image": "/covers/89-the-silent-patient.jpg"
+      "cover_image": "/covers/89-the-silent-patient.jpg",
+      "preview_isbns": ["9781250301710"]
     },
     {
       "id": 90,
@@ -293,7 +311,8 @@
       "publisher": "Canongate Books",
       "goodreads_list": "Fantasy",
       "goodreads_rank": 1,
-      "cover_image": "/covers/90-the-midnight-library.jpg"
+      "cover_image": "/covers/90-the-midnight-library.jpg",
+      "preview_isbns": ["9780525559481", "9781786892713"]
     },
     {
       "id": 91,
@@ -308,7 +327,8 @@
       "publisher": "Tor Books",
       "goodreads_list": "Fantasy",
       "goodreads_rank": 3,
-      "cover_image": "/covers/91-the-house-in-the-cerulean-sea.jpg"
+      "cover_image": "/covers/91-the-house-in-the-cerulean-sea.jpg",
+      "preview_isbns": ["9781250217325", "9781250771308"]
     },
     {
       "id": 92,
@@ -323,7 +343,8 @@
       "publisher": "Bloomsbury",
       "goodreads_list": "Romantasy",
       "goodreads_rank": 5,
-      "cover_image": "/covers/92-a-court-of-thorns-and-roses.jpg"
+      "cover_image": "/covers/92-a-court-of-thorns-and-roses.jpg",
+      "preview_isbns": ["9781408857878", "9781619634459", "9788501107114"]
     },
     {
       "id": 93,
@@ -338,7 +359,8 @@
       "publisher": "Ballantine Books",
       "goodreads_list": "Science Fiction",
       "goodreads_rank": 2,
-      "cover_image": "/covers/93-project-hail-mary.jpg"
+      "cover_image": "/covers/93-project-hail-mary.jpg",
+      "preview_isbns": ["9780593135211", "9781473582583", "9786064310996", "9789401614085"]
     },
     {
       "id": 94,
@@ -353,7 +375,8 @@
       "publisher": "Del Rey",
       "goodreads_list": "Science Fiction",
       "goodreads_rank": 3,
-      "cover_image": "/covers/94-red-rising.jpg"
+      "cover_image": "/covers/94-red-rising.jpg",
+      "preview_isbns": ["9780345539793", "9780593871522"]
     },
     {
       "id": 95,
@@ -368,7 +391,8 @@
       "publisher": "Atria/Emily Bestler Books",
       "goodreads_list": "Horror",
       "goodreads_rank": 1,
-      "cover_image": "/covers/95-we-used-to-live-here.jpg"
+      "cover_image": "/covers/95-we-used-to-live-here.jpg",
+      "preview_isbns": ["9781982198787", "9781982198794", "9781982198800"]
     },
     {
       "id": 96,
@@ -383,7 +407,8 @@
       "publisher": "Flatiron Books",
       "goodreads_list": "Horror",
       "goodreads_rank": 2,
-      "cover_image": "/covers/96-hidden-pictures.jpg"
+      "cover_image": "/covers/96-hidden-pictures.jpg",
+      "preview_isbns": ["9780751583694", "9781250819369"]
     },
     {
       "id": 97,
@@ -398,7 +423,8 @@
       "publisher": "Berkley",
       "goodreads_list": "Romance",
       "goodreads_rank": 5,
-      "cover_image": "/covers/97-funny-story.jpg"
+      "cover_image": "/covers/97-funny-story.jpg",
+      "preview_isbns": ["9780593441213", "9780593441220"]
     },
     {
       "id": 98,
@@ -413,7 +439,8 @@
       "publisher": "Forever",
       "goodreads_list": "Romance",
       "goodreads_rank": 4,
-      "cover_image": "/covers/98-just-for-the-summer.jpg"
+      "cover_image": "/covers/98-just-for-the-summer.jpg",
+      "preview_isbns": []
     },
     {
       "id": 99,
@@ -428,7 +455,8 @@
       "publisher": "Scholastic Press",
       "goodreads_list": "Young Adult",
       "goodreads_rank": 4,
-      "cover_image": "/covers/99-the-hunger-games.jpg"
+      "cover_image": "/covers/99-the-hunger-games.jpg",
+      "preview_isbns": ["9780439023528", "9780545229937", "9780545452397", "9781407135281", "9781407196183"]
     },
     {
       "id": 100,
@@ -443,7 +471,8 @@
       "publisher": "Simon & Schuster Books for Young Readers",
       "goodreads_list": "Young Adult",
       "goodreads_rank": 3,
-      "cover_image": "/covers/100-powerless.jpg"
+      "cover_image": "/covers/100-powerless.jpg",
+      "preview_isbns": ["9781398529502", "9781665954884", "9781665954891", "9781665954907"]
     },
     {
       "id": 101,
@@ -458,7 +487,8 @@
       "publisher": "Simon & Schuster",
       "goodreads_list": "Memoirs",
       "goodreads_rank": 2,
-      "cover_image": "/covers/101-i-m-glad-my-mom-died.jpg"
+      "cover_image": "/covers/101-i-m-glad-my-mom-died.jpg",
+      "preview_isbns": ["9781982185824", "9781982185831", "9781982185848"]
     },
     {
       "id": 102,
@@ -473,7 +503,8 @@
       "publisher": "Doubleday",
       "goodreads_list": "History & Biography",
       "goodreads_rank": 1,
-      "cover_image": "/covers/102-the-wager.jpg"
+      "cover_image": "/covers/102-the-wager.jpg",
+      "preview_isbns": ["9780307742490", "9780385534277"]
     },
     {
       "id": 103,
@@ -488,7 +519,8 @@
       "publisher": "Avery",
       "goodreads_list": "General Nonfiction",
       "goodreads_rank": 4,
-      "cover_image": "/covers/103-atomic-habits.jpg"
+      "cover_image": "/covers/103-atomic-habits.jpg",
+      "preview_isbns": ["9780735211308", "9781473537804", "9786020633176", "9789390085255"]
     }
   ]
 }

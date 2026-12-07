@@ -57,7 +57,7 @@ export function ToastProvider({ children }: { children: ReactNode }) {
                 aria-label="Dismiss notification"
                 className="inline-flex items-center justify-center min-w-11 min-h-11 rounded-full text-light-inverse-on-surface/80 hover:text-light-inverse-on-surface focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-inverse-primary"
               >
-                <Icon name="close" className="text-[20px]" />
+                <Icon name="close" className="text-[1.25rem]" />
               </button>
             </div>
           </div>

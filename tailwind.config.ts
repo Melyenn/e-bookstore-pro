@@ -7,6 +7,10 @@ export default {
   content: ['./index.html', './src/**/*.{ts,tsx}'],
   theme: {
     extend: {
+      screens: {
+        /** Very large desktops (1920 CSS px and up): wider page content, more columns. */
+        '3xl': '1920px',
+      },
       colors: {
         'genre-fiction': '#2C4A3E',
         'genre-fiction-sub': '#1E352C',
@@ -105,27 +109,28 @@ export default {
         'full': '9999px',
       },
       spacing: {
-        'gutter-xs': '4px',
-        'gutter-sm': '8px',
-        'gutter-md': '16px',
-        'gutter-lg': '24px',
-        'gutter-xl': '32px',
-        'section': '48px',
-        'page-margin': '32px',
-        'header': '72px',
+        'gutter-xs': '0.25rem',
+        'gutter-sm': '0.5rem',
+        'gutter-md': '1rem',
+        'gutter-lg': '1.5rem',
+        'gutter-xl': '2rem',
+        'section': '3rem',
+        'page-margin': '2rem',
+        'header': '4.5rem',
         /** Sticky search bar under the header on phones (catalog only). */
-        'mobile-search': '60px',
-        'control': '48px',
-        'cover-anchor': '120px',
+        'mobile-search': '3.75rem',
+        'control': '3rem',
+        'cover-anchor': '7.5rem',
       },
       maxWidth: {
-        'page': '1120px',
-        /** Catalog: room for the filter column next to a 4-column grid. */
-        'wide': '1360px',
-        'search': '480px',
-        'col-main': '640px',
-        'col-side': '400px',
-        'form-card': '440px',
+        'page': '70rem',
+        /** Page content (header, footer, pages): room for the catalog's filter column and grid. Grows
+         *  on very large screens (index.css), so they aren't mostly empty margin. */
+        'wide': 'var(--page-wide)',
+        'search': '30rem',
+        'col-main': '40rem',
+        'col-side': '25rem',
+        'form-card': '27.5rem',
       },
       fontFamily: {
         'display': ['"Newsreader"', 'sans-serif'],
@@ -135,18 +140,18 @@ export default {
         'mono': ['"Red Hat Mono"', 'monospace'],
       },
       fontSize: {
-        'display-lg': ['40px', { lineHeight: '48px', letterSpacing: '-0.4px', fontWeight: '500' }],
-        'display-lg-mobile': ['30px', { lineHeight: '36px', letterSpacing: '-0.2px', fontWeight: '500' }],
-        'total-lg': ['32px', { lineHeight: '38px', letterSpacing: '-0.2px', fontWeight: '500' }],
-        'headline-lg': ['28px', { lineHeight: '34px', letterSpacing: '-0.2px', fontWeight: '500' }],
-        'headline-md': ['22px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '500' }],
-        'headline-sm': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '500' }],
-        'body-lg': ['18px', { lineHeight: '28px', letterSpacing: '0px', fontWeight: '400' }],
-        'body-md': ['16px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '400' }],
-        'label-lg': ['16px', { lineHeight: '22px', letterSpacing: '0.1px', fontWeight: '700' }],
-        'label-md': ['14px', { lineHeight: '20px', letterSpacing: '0.2px', fontWeight: '700' }],
-        'label-sm': ['12px', { lineHeight: '16px', letterSpacing: '0.6px', fontWeight: '700' }],
-        'mono-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'display-lg': ['2.5rem', { lineHeight: '3rem', letterSpacing: '-0.4px', fontWeight: '500' }],
+        'display-lg-mobile': ['1.875rem', { lineHeight: '2.25rem', letterSpacing: '-0.2px', fontWeight: '500' }],
+        'total-lg': ['2rem', { lineHeight: '2.375rem', letterSpacing: '-0.2px', fontWeight: '500' }],
+        'headline-lg': ['1.75rem', { lineHeight: '2.125rem', letterSpacing: '-0.2px', fontWeight: '500' }],
+        'headline-md': ['1.375rem', { lineHeight: '1.75rem', letterSpacing: '0px', fontWeight: '500' }],
+        'headline-sm': ['1.125rem', { lineHeight: '1.5rem', letterSpacing: '0px', fontWeight: '500' }],
+        'body-lg': ['1.125rem', { lineHeight: '1.75rem', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['1rem', { lineHeight: '1.5rem', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['1rem', { lineHeight: '1.375rem', letterSpacing: '0.1px', fontWeight: '700' }],
+        'label-md': ['0.875rem', { lineHeight: '1.25rem', letterSpacing: '0.2px', fontWeight: '700' }],
+        'label-sm': ['0.75rem', { lineHeight: '1rem', letterSpacing: '0.6px', fontWeight: '700' }],
+        'mono-md': ['0.875rem', { lineHeight: '1.25rem', letterSpacing: '0px', fontWeight: '400' }],
       },
       transitionDuration: {
         'state-change': '150ms',

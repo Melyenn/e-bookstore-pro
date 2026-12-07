@@ -21,6 +21,8 @@ export interface BookDetail extends Book {
   /** YYYY-MM-DD when known. */
   publishedDate: string | null;
   publisher: string | null;
+  /** ISBN-13s for the publisher's free sample (Google Books viewer); empty = no preview. */
+  previewIsbns: string[];
 }
 
 export interface BookDetailResponse {
@@ -67,19 +69,55 @@ export interface CheckoutLine {
   quantity: number;
 }
 
-/** The order about to be paid for, priced by the server. */
-export interface CheckoutQuote {
-  amountCents: number;
-  currency: 'EUR';
-  lines: CheckoutLine[];
+export type ShippingMethod = 'standard' | 'express';
+
+/** Where the parcel goes: who, a number the courier can call, and the address itself. */
+export interface ShippingAddress {
+  fullName: string;
+  phone: string;
+  /** Street, postal code and city, as the reader wrote them. */
+  address: string;
 }
 
-/** A placed order (no status: once placed, it's simply placed). Lines keep the title and price paid. */
-export interface Order {
+/** One delivery method, priced by the server for this order. */
+export interface ShippingOption {
+  method: ShippingMethod;
+  label: string;
+  /** What it costs on this order: 0 once `freeFromCents` is reached. */
+  cents: number;
+  /** The list price, so the UI can show "2,99 €" struck through next to "Free". */
+  fullCents: number;
+  freeFromCents: number | null;
+  freeApplied: boolean;
+  /** Working days, [from, to]. */
+  etaDays: [number, number];
+}
+
+/** The amounts every money summary shows: books, delivery and what the reader pays. */
+export interface OrderAmounts {
+  itemsCents: number;
+  amountCents: number;
+  currency: 'EUR';
+}
+
+/** The order about to be paid for, priced by the server. */
+export interface CheckoutQuote extends OrderAmounts {
+  lines: CheckoutLine[];
+  shipping: ShippingOption;
+  /** Every delivery method, priced for this order. */
+  shippingOptions: ShippingOption[];
+}
+
+/**
+ * A placed order (no status: once placed, it's simply placed). Lines keep the title and price paid.
+ * The delivery fields are null on orders placed before the shop shipped anything.
+ */
+export interface Order extends OrderAmounts {
   reference: string;
   /** ISO date-time. */
   createdAt: string;
-  amountCents: number;
-  currency: 'EUR';
   lines: CheckoutLine[];
+  shippingMethod: ShippingMethod | null;
+  shippingCents: number;
+  shippingAddress: ShippingAddress | null;
 }

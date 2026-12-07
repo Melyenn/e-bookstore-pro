@@ -46,7 +46,7 @@ export function CartQuantityControl({
         aria-label={last ? `Remove ${book.title} from cart` : `Decrease quantity of ${book.title}`}
         className={stepCls}
       >
-        <Icon name="remove" className="text-[18px]" />
+        <Icon name="remove" className="text-[1.125rem]" />
       </button>
       <span className="min-w-5 text-center font-label text-label-md tabular-nums" aria-live="polite">
         {quantity}
@@ -58,7 +58,7 @@ export function CartQuantityControl({
         aria-label={`Increase quantity of ${book.title}`}
         className={stepCls}
       >
-        <Icon name="add" className="text-[18px]" />
+        <Icon name="add" className="text-[1.125rem]" />
       </button>
     </div>
   );

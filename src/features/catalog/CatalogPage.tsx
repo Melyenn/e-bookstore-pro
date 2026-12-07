@@ -36,7 +36,7 @@ function PageSizePicker({ value, onChange }: { value: number; onChange: (n: numb
         {(open) => (
           <>
             {value}
-            <Icon name="arrow_drop_down" className={`text-[24px] transition-transform duration-state-change ${open ? 'rotate-180' : ''}`} />
+            <Icon name="arrow_drop_down" className={`text-[1.5rem] transition-transform duration-state-change ${open ? 'rotate-180' : ''}`} />
           </>
         )}
       </ChoiceMenu>
@@ -297,7 +297,7 @@ export function CatalogPage() {
             onClick={() => setFiltersOpen((o) => !o)}
             className={`md:hidden inline-flex items-center gap-1.5 min-h-11 px-3 rounded-full bg-light-surface-container-low text-light-on-surface border border-light-outline-variant font-label text-label-md hover:border-light-primary ${focusRing}`}
           >
-            <Icon name="tune" className="text-[20px]" />
+            <Icon name="tune" className="text-[1.25rem]" />
             Filters{activeCount > 0 && ` (${activeCount})`}
           </button>
           {/* Wide screens: sort as buttons (Popular · Top rated · Newest · Price ↑↓). */}
@@ -322,7 +322,7 @@ export function CatalogPage() {
                     }`}
                   >
                     {b.label}
-                    {b.key === 'price' && <Icon name={sort === 'price_desc' ? 'arrow_downward' : sort === 'price_asc' ? 'arrow_upward' : 'swap_vert'} className="text-[18px]" />}
+                    {b.key === 'price' && <Icon name={sort === 'price_desc' ? 'arrow_downward' : sort === 'price_asc' ? 'arrow_upward' : 'swap_vert'} className="text-[1.125rem]" />}
                   </button>
                 );
               })}
@@ -349,7 +349,7 @@ export function CatalogPage() {
                 </option>
               ))}
             </select>
-            <Icon name="expand_more" className="absolute right-3 pointer-events-none text-light-on-surface-variant text-[20px]" />
+            <Icon name="expand_more" className="absolute right-3 pointer-events-none text-light-on-surface-variant text-[1.25rem]" />
           </div>
         </div>
       </div>
@@ -414,7 +414,7 @@ export function CatalogPage() {
                     <li key={c.key}>
                       <button type="button" onClick={c.remove} aria-label={`Remove filter ${c.label}`} className={pillCls}>
                         {c.label}
-                        <Icon name="close" className="text-[18px]" />
+                        <Icon name="close" className="text-[1.125rem]" />
                       </button>
                     </li>
                   ))}
@@ -449,7 +449,7 @@ export function CatalogPage() {
             <section
               aria-label="Book catalog"
               aria-busy={showSkeleton || books.isFetching}
-              className={`grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-x-gutter-md md:gap-x-gutter-lg gap-y-gutter-lg md:gap-y-gutter-xl items-stretch transition-opacity duration-state-change ${
+              className={`grid grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 3xl:grid-cols-5 gap-x-gutter-md md:gap-x-gutter-lg gap-y-gutter-lg md:gap-y-gutter-xl items-stretch transition-opacity duration-state-change ${
                 books.isPlaceholderData ? 'opacity-60' : ''
               }`}
             >

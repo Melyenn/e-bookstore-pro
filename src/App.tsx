@@ -1,5 +1,5 @@
 import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
-import { BrowserRouter, Route, Routes } from 'react-router-dom';
+import { Outlet, Route, RouterProvider, createBrowserRouter, createRoutesFromElements } from 'react-router-dom';
 import { ApiError } from './api/client';
 import { ErrorBoundary } from './components/ErrorBoundary';
 import { Layout } from './components/Layout';
@@ -9,6 +9,7 @@ import { AuthProvider } from './features/auth/AuthContext';
 import { LoginPage } from './features/auth/LoginPage';
 import { RequireAuth } from './features/auth/RequireAuth';
 import { SignupPage } from './features/auth/SignupPage';
+import { AccountPage } from './features/account/AccountPage';
 import { BookDetailPage } from './features/book/BookDetailPage';
 import { CartProvider } from './features/cart/CartContext';
 import { CartPage } from './features/cart/CartPage';
@@ -28,32 +29,47 @@ const queryClient = new QueryClient({
   },
 });
 
+/**
+ * The app-wide contexts. They live inside the router because the toast renders `Link`s, and because
+ * a data router (needed for `useBlocker` on the checkout page) owns the whole tree below it.
+ */
+function AppProviders() {
+  return (
+    <ToastProvider>
+      <AuthProvider>
+        <CartProvider>
+          <Outlet />
+        </CartProvider>
+      </AuthProvider>
+    </ToastProvider>
+  );
+}
+
+const router = createBrowserRouter(
+  createRoutesFromElements(
+    <Route element={<AppProviders />}>
+      <Route element={<Layout />}>
+        <Route index element={<HomePage />} />
+        <Route path="books" element={<CatalogPage />} />
+        <Route path="books/:bookId" element={<BookDetailPage />} />
+        <Route path="login" element={<LoginPage />} />
+        <Route path="signup" element={<SignupPage />} />
+        <Route path="cart" element={<RequireAuth><CartPage /></RequireAuth>} />
+        <Route path="checkout" element={<RequireAuth><CheckoutPage /></RequireAuth>} />
+        <Route path="checkout/success" element={<RequireAuth><SuccessPage /></RequireAuth>} />
+        <Route path="orders" element={<RequireAuth><OrdersPage /></RequireAuth>} />
+        <Route path="account" element={<RequireAuth><AccountPage /></RequireAuth>} />
+        <Route path="*" element={<NotFound />} />
+      </Route>
+    </Route>,
+  ),
+);
+
 export function App() {
   return (
     <ErrorBoundary>
       <QueryClientProvider client={queryClient}>
-        <BrowserRouter>
-          <ToastProvider>
-            <AuthProvider>
-              <CartProvider>
-                <Routes>
-                  <Route element={<Layout />}>
-                    <Route index element={<HomePage />} />
-                    <Route path="books" element={<CatalogPage />} />
-                    <Route path="books/:bookId" element={<BookDetailPage />} />
-                    <Route path="login" element={<LoginPage />} />
-                    <Route path="signup" element={<SignupPage />} />
-                    <Route path="cart" element={<RequireAuth><CartPage /></RequireAuth>} />
-                    <Route path="checkout" element={<RequireAuth><CheckoutPage /></RequireAuth>} />
-                    <Route path="checkout/success" element={<RequireAuth><SuccessPage /></RequireAuth>} />
-                    <Route path="orders" element={<RequireAuth><OrdersPage /></RequireAuth>} />
-                    <Route path="*" element={<NotFound />} />
-                  </Route>
-                </Routes>
-              </CartProvider>
-            </AuthProvider>
-          </ToastProvider>
-        </BrowserRouter>
+        <RouterProvider router={router} />
       </QueryClientProvider>
     </ErrorBoundary>
   );

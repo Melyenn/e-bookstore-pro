@@ -3,6 +3,7 @@ import { Link } from 'react-router-dom';
 import { fetchOrders } from '../../api/orders';
 import type { Order } from '../../api/types';
 import { BookCover } from '../../components/BookCover';
+import { Icon } from '../../components/Icon';
 import { SkeletonBlock } from '../../components/Skeleton';
 import { btn, card, focusRing } from '../../components/ui';
 import { bookPath } from '../../lib/bookPath';
@@ -10,6 +11,7 @@ import { formatPrice } from '../../lib/formatPrice';
 import { useDocumentTitle } from '../../lib/useDocumentTitle';
 import { useAuth } from '../auth/AuthContext';
 import { CatalogError } from '../catalog/CatalogStates';
+import { METHOD_LABELS, formatAddress } from '../checkout/shippingAddress';
 
 /** "December 5, 2026 at 4:20 PM" in the reader's time zone. */
 const orderDate = (iso: string) =>
@@ -59,6 +61,31 @@ function OrderCard({ order }: { order: Order }) {
           </li>
         ))}
       </ul>
+      {/* Orders placed before the shop delivered anywhere carry no address: then there is nothing to show. */}
+      {order.shippingAddress && (
+        <footer className="px-gutter-md md:px-gutter-lg py-gutter-sm border-t border-light-divider grid gap-gutter-sm sm:grid-cols-2">
+          <p className="flex items-start gap-2 font-body text-body-md text-light-on-surface-variant">
+            <Icon name="local_shipping" className="text-light-primary shrink-0 mt-0.5" />
+            <span>
+              <span className="block font-label text-label-md text-light-on-surface-variant">
+                {order.shippingMethod ? METHOD_LABELS[order.shippingMethod] : 'Delivery'} ·{' '}
+                {order.shippingCents === 0 ? 'Free' : formatPrice(order.shippingCents)}
+              </span>
+              <span className="text-light-on-surface">{formatAddress(order.shippingAddress)}</span>
+            </span>
+          </p>
+          <dl className="font-body text-body-md text-light-on-surface-variant tabular-nums sm:text-right">
+            <div className="flex sm:justify-end gap-2">
+              <dt>Books</dt>
+              <dd className="text-light-on-surface">{formatPrice(order.itemsCents)}</dd>
+            </div>
+            <div className="flex sm:justify-end gap-2">
+              <dt>Delivery</dt>
+              <dd className="text-light-on-surface">{order.shippingCents === 0 ? 'Free' : formatPrice(order.shippingCents)}</dd>
+            </div>
+          </dl>
+        </footer>
+      )}
     </article>
   );
 }

@@ -87,7 +87,7 @@ function RangeFilter({
           Apply
         </button>
       </form>
-      {!isAny && !isPreset && <p className="font-body text-[14px] leading-5 text-light-on-surface-variant">Custom range applied</p>}
+      {!isAny && !isPreset && <p className="font-body text-[0.875rem] leading-5 text-light-on-surface-variant">Custom range applied</p>}
     </>
   );
 }
@@ -197,7 +197,7 @@ export function FilterPanel({
         <label className={optionRow}>
           <input type="checkbox" checked={bestseller} onChange={(e) => onChange({ bestseller: e.target.checked })} className={control} />
           <span className="flex-1">Bestsellers only</span>
-          <Icon name="local_fire_department" className="text-light-tertiary text-[20px]" />
+          <Icon name="local_fire_department" className="text-light-tertiary text-[1.25rem]" />
         </label>
         <p className="font-label text-label-md text-light-on-surface-variant pt-gutter-sm">Reader rating</p>
         <label className={optionRow}>

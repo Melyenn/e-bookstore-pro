@@ -68,7 +68,7 @@ export function CartPage() {
           </div>
         </section>
 
-        <aside className={`w-full lg:sticky lg:top-[calc(theme(spacing.header)+24px)] ${card} p-gutter-md md:p-gutter-lg flex flex-col gap-gutter-md`} aria-label="Order summary">
+        <aside className={`w-full lg:sticky lg:top-[calc(theme(spacing.header)+1.5rem)] ${card} p-gutter-md md:p-gutter-lg flex flex-col gap-gutter-md`} aria-label="Order summary">
           <h2 className="font-headline text-headline-sm text-light-on-surface">Order summary</h2>
           <div className="flex flex-col gap-gutter-sm border-y border-light-outline-variant py-gutter-md">
             <div className="flex items-center justify-between gap-gutter-sm">

@@ -3,7 +3,7 @@ import { Router } from 'express';
 import { requireAuth } from '../middleware/requireAuth';
 import { Order, toPublicOrder } from '../models/Order';
 import { asyncHandler } from './asyncHandler';
-import { priceOrder } from './checkout';
+import { orderBody, orderTotals, priceItems } from './checkout';
 
 export const ordersRouter = Router();
 
@@ -15,15 +15,30 @@ function newReference() {
 }
 
 /**
- * POST /api/orders { items: [{ bookId, quantity }] } → records the order after the (demo) payment.
- * Priced from the database exactly like the quote; the client's prices are never trusted.
+ * POST /api/orders { items, shippingMethod, address } → records the order after the (demo) payment.
+ * Priced from the database exactly like the quote; the client's prices are never trusted. The
+ * address and the delivery charge are frozen onto the order, because a later price or rate change
+ * must not rewrite what the reader agreed to pay.
  */
 ordersRouter.post(
   '/orders',
   requireAuth,
   asyncHandler(async (req, res) => {
-    const { amountCents, currency, lines } = await priceOrder(req.body);
-    const order = await Order.create({ reference: newReference(), userId: req.user!.id, lines, amountCents, currency });
+    // Cart problems first, then the delivery details.
+    const { itemsCents, lines } = await priceItems(req.body);
+    const { shippingMethod, address } = orderBody.parse(req.body);
+    const totals = orderTotals(itemsCents, shippingMethod);
+    const order = await Order.create({
+      reference: newReference(),
+      userId: req.user!.id,
+      lines,
+      itemsCents: totals.itemsCents,
+      shippingMethod,
+      shippingCents: totals.shipping.cents,
+      shippingAddress: address,
+      amountCents: totals.amountCents,
+      currency: totals.currency,
+    });
     res.status(201).json({ order: toPublicOrder(order.toObject()) });
   }),
 );

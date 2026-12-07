@@ -28,7 +28,7 @@ export function SortMenu({
     >
       {(open) => (
         <>
-          <Icon name="arrow_drop_down" className={`text-[32px] transition-transform duration-state-change ${open ? 'rotate-180' : ''}`} />
+          <Icon name="arrow_drop_down" className={`text-[2rem] transition-transform duration-state-change ${open ? 'rotate-180' : ''}`} />
           {!isDefault && <span aria-hidden="true" className="absolute top-1.5 right-1.5 w-2 h-2 rounded-full bg-light-primary" />}
         </>
       )}
