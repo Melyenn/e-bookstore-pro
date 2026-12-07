@@ -15,6 +15,7 @@ import { BuyActions } from '../cart/BuyActions';
 import { BookCard } from '../catalog/BookCard';
 import { CatalogError } from '../catalog/CatalogStates';
 import { useBook } from '../catalog/queries';
+import { BookPreview } from './BookPreview';
 import { RateBook } from './RateBook';
 
 /** "2025-04-22" → "April 22, 2025". */
@@ -51,11 +52,11 @@ function BookRow({ id, title, link, books }: { id: string; title: string; link?:
 
 function DetailSkeleton() {
   return (
-    <div aria-busy="true" aria-label="Loading book" className="grid grid-cols-1 md:grid-cols-12 gap-gutter-lg md:gap-gutter-xl">
-      <div className="md:col-span-5 lg:col-span-4 max-w-xs w-full mx-auto md:mx-0">
+    <div aria-busy="true" aria-label="Loading book" className="book-detail-grid grid grid-cols-1 gap-gutter-lg md:gap-gutter-xl">
+      <div className="max-w-xs w-full mx-auto md:mx-0">
         <BookCardSkeleton />
       </div>
-      <div className="md:col-span-7 lg:col-span-8 flex flex-col gap-gutter-md">
+      <div className="flex flex-col gap-gutter-md">
         <SkeletonBlock className="h-5 w-32" />
         <SkeletonBlock className="h-12 w-3/4" />
         <SkeletonBlock className="h-6 w-1/2" />
@@ -81,7 +82,7 @@ export function BookDetailPage() {
 
   // Keep the URL readable and canonical (`/books/13` or an old slug → `/books/13-the-hobbit`).
   if (book && location.pathname !== bookPath(book)) {
-    return <Navigate to={{ pathname: bookPath(book), search: location.search }} replace />;
+    return <Navigate to={{ pathname: bookPath(book), search: location.search, hash: location.hash }} replace />;
   }
 
   const quantity = book ? cart.quantityOf(book.id) : 0;
@@ -118,12 +119,13 @@ export function BookDetailPage() {
         <CatalogError message={query.error?.message} onRetry={() => query.refetch()} retrying={query.isFetching} />
       ) : (
         <>
-          <article className="grid grid-cols-1 md:grid-cols-12 gap-gutter-lg md:gap-gutter-xl items-start">
-            <div className="md:col-span-5 lg:col-span-4 w-full max-w-[18rem] md:max-w-none mx-auto md:mx-0 md:sticky md:top-[calc(theme(spacing.header)+24px)]">
+          <article className="book-detail-grid grid grid-cols-1 gap-gutter-lg md:gap-gutter-xl items-start">
+            <div className="w-full max-w-[18rem] md:max-w-none mx-auto md:mx-0">
               <BookCover book={book} className="w-full shadow-lg" />
+              <BookPreview book={book} className="w-full mt-gutter-md" />
             </div>
 
-            <div className="md:col-span-7 lg:col-span-8 flex flex-col gap-gutter-lg">
+            <div className="flex flex-col gap-gutter-lg">
               <header className="flex flex-col gap-gutter-sm">
                 <div className="flex flex-wrap items-center gap-gutter-sm">
                   <Link
@@ -134,13 +136,13 @@ export function BookDetailPage() {
                   </Link>
                   {book.goodreadsRank && book.goodreadsList && (
                     <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-light-secondary-container text-light-on-secondary-container font-label text-label-sm">
-                      <Icon name="trophy" className="text-[16px]" />
+                      <Icon name="trophy" className="text-[1rem]" />
                       #{book.goodreadsRank} most read {book.goodreadsList === 'Overall' ? '' : `in ${book.goodreadsList} `}on Goodreads in 2025
                     </span>
                   )}
                   {book.bestseller && (
                     <span className="inline-flex items-center gap-1 px-3 py-1 rounded-full bg-light-tertiary-container text-light-on-tertiary-container font-label text-label-sm">
-                      <Icon name="local_fire_department" className="text-[16px]" />
+                      <Icon name="local_fire_department" className="text-[1rem]" />
                       Bestseller
                     </span>
                   )}

@@ -27,7 +27,21 @@ async function waitForOtp(email: string): Promise<string> {
   return latestOtp(email);
 }
 
+/** The delivery address as the checkout, success screen and order history all write it back. */
+const DELIVER_TO = 'Mary Nguyen · 0901234567 · 123 Nguyen Hue, Quan 1, TP. Ho Chi Minh';
+
 const isMobile = (page: Page) => (page.viewportSize()?.width ?? 1280) < 768;
+
+/** The account link is a person icon at every width. */
+async function openAccount(page: Page) {
+  await page.getByRole('link', { name: /Your account/ }).click();
+}
+
+/** Phones have no room for a Log out control in the header: it lives on the account page. */
+async function logOut(page: Page) {
+  if (isMobile(page)) await openAccount(page);
+  await page.getByRole('button', { name: /Log out/ }).first().click();
+}
 /** Fantasy: Onyx Storm, Fourth Wing, Iron Flame, Quicksilver, The Midnight Library, The House in the Cerulean Sea, A Court of Thorns and Roses. */
 const FANTASY_COUNT = 7;
 const catalogGrid = (page: Page) => page.getByRole('region', { name: 'Book catalog' });
@@ -139,9 +153,47 @@ test('guest browses, signs up with OTP, fills the cart and pays', async ({ page 
   // At 1 copy the minus is not disabled: it would take the book out of the cart (quantity → 0).
   await expect(page.getByRole('button', { name: 'Remove Onyx Storm from cart' }).first()).toBeEnabled();
 
-  // 8. Checkout: server-computed total; decline card keeps the cart, then pay.
+  // 8. Checkout step 1 — delivery: the address is checked here and the server prices the delivery.
   await page.getByRole('button', { name: 'Go to checkout' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Delivery' })).toBeVisible();
+  // Over 20 €, so standard delivery is free and the total is still the cart total.
   await expect(page.getByTestId('checkout-total')).toHaveText(/40,97\s€/);
+  await expect(page.getByRole('radio', { name: /Standard delivery/ })).toBeChecked();
+
+  // Three fields, and a number nobody could call is caught before any payment.
+  const phoneError = 'A phone number is 8 to 15 digits, e.g. 0123456789.';
+  await page.getByLabel('Full name').fill('Mary Nguyen');
+  await page.getByLabel('Address', { exact: true }).fill('123 Nguyen Hue, Quan 1, TP. Ho Chi Minh');
+  // The phone field keeps digits only, so "+84 90" never even lands in it.
+  await page.getByLabel('Phone number').fill('+84 90');
+  await expect(page.getByLabel('Phone number')).toHaveValue('8490');
+  await page.getByRole('button', { name: 'Continue to payment' }).click();
+  await expect(page.getByText(phoneError)).toBeVisible();
+  await expect(page.getByRole('heading', { level: 1, name: 'Delivery' })).toBeVisible(); // still here
+  await page.getByLabel('Phone number').fill('0901234567');
+  // The message goes as soon as the number is long enough.
+  await expect(page.getByText(phoneError)).toBeHidden();
+
+  // Express is never free: picking it re-prices the order on the server.
+  await page.getByRole('radio', { name: /Express delivery/ }).check();
+  await expect(page.getByTestId('checkout-total')).toHaveText(/46,96\s€/); // 40,97 + 5,99
+  await page.getByRole('radio', { name: /Standard delivery/ }).check();
+  await expect(page.getByTestId('checkout-total')).toHaveText(/40,97\s€/);
+
+  // 8b. Checkout step 2 — payment: the address is shown back, decline keeps the cart, then pay.
+  await page.getByRole('button', { name: 'Continue to payment' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Payment' })).toBeVisible();
+  await expect(page.getByText(DELIVER_TO)).toBeVisible();
+
+  // 8c. Leaving now would lose the details that have not been sent yet, so we ask first.
+  const leaveWarning = page.getByRole('dialog', { name: 'Leave without finishing your order?' });
+  await page.getByRole('link', { name: '← Back to cart' }).click();
+  await expect(leaveWarning).toBeVisible();
+  await page.getByRole('button', { name: 'Stay on this page' }).click();
+  await expect(leaveWarning).toBeHidden();
+  await expect(page).toHaveURL(/\/checkout$/);
+  await expect(page.getByText(DELIVER_TO)).toBeVisible(); // nothing was lost
+
   await page.getByLabel('Card number').fill('4000 0000 0000 0002');
   await page.getByLabel('Expiry date').fill('1230');
   await page.getByLabel('CVC').fill('123');
@@ -155,6 +207,7 @@ test('guest browses, signs up with OTP, fills the cart and pays', async ({ page 
   await expect(page).toHaveURL(/\/checkout\/success/);
   await expect(page.getByRole('heading', { name: 'Thank you, your payment was successful' })).toBeVisible();
   await expect(page.getByText(/We received 40,97\s€/)).toBeVisible();
+  await expect(page.getByText(`On its way to ${DELIVER_TO}`)).toBeVisible();
   await expect(page.getByRole('link', { name: 'Cart with 0 items' })).toBeVisible();
   const reference = (await page.getByText(/^Order reference: EB-/).textContent())!.replace('Order reference: ', '');
 
@@ -164,10 +217,12 @@ test('guest browses, signs up with OTP, fills the cart and pays', async ({ page 
   const order = page.getByRole('article', { name: `Order ${reference}` });
   await expect(order).toBeVisible();
   await expect(order.getByLabel(/^Total 40,97\s€$/)).toBeVisible();
+  await expect(order).toContainText('Standard delivery · Free');
+  await expect(order).toContainText(DELIVER_TO);
   await expect(page.getByText('1 order, newest first')).toBeVisible();
 
   // 10. Log out, log back in.
-  await page.getByRole('button', { name: /Log out/ }).first().click();
+  await logOut(page);
   await expect(page).toHaveURL(/\/$/);
   await page.goto('/cart');
   await expect(page).toHaveURL(/\/login\?returnTo=%2Fcart/);
@@ -203,13 +258,48 @@ test('guest browses, signs up with OTP, fills the cart and pays', async ({ page 
   const summary = page.getByRole('complementary', { name: 'Order summary' });
   await expect(summary).toContainText('The Hunger Games');
   await expect(summary).not.toContainText('Fourth Wing');
-  await expect(page.getByTestId('checkout-total')).toHaveText(/9,99\s€/);
+  // The address from the first order is remembered, so this checkout opens straight on payment…
+  await expect(page.getByRole('heading', { level: 1, name: 'Payment' })).toBeVisible();
+  await expect(page.getByText(DELIVER_TO)).toBeVisible();
+  // …and since it is already saved, leaving loses nothing and nobody is asked anything.
+  await page.getByRole('link', { name: '← Back to book' }).click();
+  await expect(page).toHaveURL(/\/books\/99-the-hunger-games$/);
+  await page.getByRole('button', { name: 'Buy The Hunger Games now' }).click();
+  await expect(page.getByRole('heading', { level: 1, name: 'Payment' })).toBeVisible();
+  // …and under 20 € standard delivery is charged: 9,99 + 2,99.
+  await expect(page.getByTestId('checkout-total')).toHaveText(/12,98\s€/);
   await page.getByLabel('Card number').fill('4242 4242 4242 4242');
   await page.getByLabel('Expiry date').fill('1230');
   await page.getByLabel('CVC').fill('123');
-  await page.getByRole('button', { name: /Pay 9,99\s€/ }).click();
+  await page.getByRole('button', { name: /Pay 12,98\s€/ }).click();
   await expect(page).toHaveURL(/\/checkout\/success/);
   await expect(page.getByRole('link', { name: 'Cart with 1 item' })).toBeVisible(); // Fourth Wing is still there
+
+  // 12. What we kept is the reader's to see and delete, on their own account page.
+  await openAccount(page);
+  await expect(page).toHaveURL(/\/account$/);
+  await expect(page.getByText(DELIVER_TO)).toBeVisible();
+  await page.getByRole('button', { name: 'Delete address' }).click();
+  await expect(page.getByText(/Nothing saved yet/)).toBeVisible();
+
+  // 13. With nothing kept, checkout asks again — and unticking the box keeps nothing at all.
+  await page.goto('/checkout?buy=99');
+  await expect(page.getByRole('heading', { level: 1, name: 'Delivery' })).toBeVisible();
+  await expect(page.getByLabel('Full name')).toHaveValue('');
+  const remember = page.getByRole('checkbox', { name: /Save this address for next time/ });
+  await expect(remember).toBeChecked(); // offered, not forced
+  await remember.uncheck();
+  await page.getByLabel('Full name').fill('Mary Nguyen');
+  await page.getByLabel('Phone number').fill('0901234567');
+  await page.getByLabel('Address', { exact: true }).fill('123 Nguyen Hue, Quan 1, TP. Ho Chi Minh');
+  await page.getByRole('button', { name: 'Continue to payment' }).click();
+  await page.getByLabel('Card number').fill('4242 4242 4242 4242');
+  await page.getByLabel('Expiry date').fill('1230');
+  await page.getByLabel('CVC').fill('123');
+  await page.getByRole('button', { name: /Pay 12,98\s€/ }).click();
+  await expect(page).toHaveURL(/\/checkout\/success/);
+  await openAccount(page);
+  await expect(page.getByText(/you asked us not to keep your address/)).toBeVisible();
 });
 
 test('protected pages redirect guests to login', async ({ page }) => {

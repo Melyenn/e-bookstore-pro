@@ -19,4 +19,5 @@ export const btn = {
 export const card = 'rounded-xl bg-light-surface-container-lowest border border-light-outline-variant shadow-sm';
 
 export const input = `w-full min-h-control rounded-md bg-light-surface border border-light-outline px-3.5 py-2 font-body text-body-md text-light-on-surface placeholder:text-light-outline focus-visible:outline-none focus-visible:border-light-primary focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2`;
-export const inputInvalid = 'border-2 border-light-error';
+// `input` already sets a border colour, so the error colour has to win over it (same specificity).
+export const inputInvalid = 'border-2 !border-light-error';

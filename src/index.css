@@ -15,7 +15,7 @@
     white-space: nowrap;
     direction: ltr;
     vertical-align: middle;
-    font-size: 24px;
+    font-size: 1.5rem;
   }
 }
 .small-caps {
@@ -58,11 +58,40 @@
   }
 }
 
+:root {
+  /* Width of the page content (max-w-wide). On very large screens it grows, so the sides aren't
+     mostly empty margin; the text stays a readable size. */
+  --page-wide: 85rem;
+}
+@media (min-width: 1920px) {
+  :root {
+    --page-wide: 110rem;
+  }
+}
+@media (min-width: 2400px) {
+  :root {
+    --page-wide: 130rem;
+  }
+}
 html {
   -webkit-text-size-adjust: 100%;
 }
+/* Mid-size desktops: laptops at 1280–1536 CSS px, often 1920px screens with Windows scaling at
+   125–150%. The design is sized for a roomy desktop, and there it fills a short viewport. All sizes
+   are in rem, so this scales the whole UI to 87.5% (16px → 14px); phones, tablets and wide screens keep
+   100%. A percentage keeps the visitor's own browser font size setting in effect. */
+@media (min-width: 1024px) and (max-width: 1599.98px) {
+  html {
+    font-size: 87.5%;
+  }
+}
 body {
   overflow-x: hidden;
+}
+/* A full-screen dialog (the sample reader) is open: the page behind doesn't scroll, so it shows no
+   scrollbar beside the dialog. */
+html:has(dialog[open]) {
+  overflow: hidden;
 }
 /* Hide the browser's own clear button; our search fields are styled pills. */
 input[type='search']::-webkit-search-cancel-button {
@@ -78,4 +107,63 @@ input[type='search']::-webkit-search-cancel-button {
     transition-duration: 0.01ms !important;
     scroll-behavior: auto !important;
   }
+}
+
+/* Book page (BookDetailPage.tsx): the cover column is as wide as a cover that fits the viewport's
+   height (with the "Read a sample" button under it), so on short laptop screens the cover doesn't
+   fill the whole view. Height budget: header 4.5rem + 1.5rem above, 1rem + 2.75rem button + 1.75rem
+   below = 11.5rem. The whole page scrolls together; the cover is not pinned. */
+@media (min-width: 768px) {
+  .book-detail-grid {
+    --cover-w: clamp(11rem, min(calc((100svh - 11.5rem) * 2 / 3), 34vw), 20rem);
+    grid-template-columns: var(--cover-w) minmax(0, 1fr);
+  }
+}
+
+/* Sample reader (SampleReader.tsx): Google Books' viewer restyled to sit inside our Kindle-style
+   chrome. Its markup has few class names, so these selectors follow its structure:
+   root > [pages + toolbar, link bar]. Our reader provides the navigation and credits Google Books. */
+.sample-viewer {
+  overflow: hidden;
+}
+.sample-viewer > div {
+  width: 100% !important;
+  height: 100% !important;
+  border: 0 !important;
+  background: transparent !important;
+}
+.sample-viewer > div > div:first-child,
+.sample-viewer .overflow-scrolling {
+  height: 100% !important;
+  border: 0 !important;
+  background: transparent !important;
+}
+/* The pages are one strip: at every page size the reader can scroll through it (as well as turn
+   pages with the buttons). Never sideways: pages fit the viewer's width. Its own scrollbar would sit
+   on the page, so it's hidden: SampleReader draws one at the reader's edge instead. */
+.sample-viewer .overflow-scrolling {
+  overflow-x: hidden !important;
+  overflow-y: auto !important;
+  scrollbar-width: none;
+}
+.sample-viewer .overflow-scrolling::-webkit-scrollbar {
+  display: none;
+}
+/* Google's toolbar (contents, search, zoom, arrows), its spacer and its link bar ("Buy this book"…). */
+.sample-viewer .overflow-scrolling ~ div,
+.sample-viewer > div > div:nth-child(2) {
+  display: none !important;
+}
+.sample-viewer .scroll-background {
+  background: transparent !important;
+}
+/* Pages the publisher's preview doesn't include: Google shows a notice there; we never show it
+   (SampleReader tags them and shows its "end of sample" page instead). */
+.sample-viewer [data-unavailable] {
+  visibility: hidden;
+}
+/* Reading theme: tint (sepia) or invert (black) the whole page column, gaps and notices included. */
+.sample-viewer .scroll-background {
+  filter: var(--page-filter, none);
+  transition: filter 200ms ease;
 }

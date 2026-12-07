@@ -75,22 +75,22 @@ export function Header() {
                   <Icon name="receipt_long" className="text-light-primary" />
                   <span className="hidden md:inline">Orders</span>
                 </Link>
-                <div className="hidden md:inline-flex items-center gap-gutter-sm pl-2 border-l border-light-outline-variant">
-                  <span className="font-body text-body-md text-light-on-surface-variant max-w-[14rem] truncate" title={user.email}>
-                    {user.email}
-                  </span>
+                {/* The reader's own page: an icon, with the address they signed up with as its name. */}
+                <Link
+                  to="/account"
+                  title={user.email}
+                  aria-label={`Your account (${user.email})`}
+                  aria-current={location.pathname === '/account' ? 'page' : undefined}
+                  className={`${pill} min-w-11 bg-light-surface-container-low text-light-on-surface border border-light-outline-variant hover:border-light-primary`}
+                >
+                  <Icon name="person" className="text-light-primary" />
+                </Link>
+                {/* Phones have no room for a fourth control: logging out lives on the account page. */}
+                <div className="hidden md:inline-flex items-center pl-2 border-l border-light-outline-variant">
                   <button type="button" onClick={handleLogout} className={`${pill} px-3 py-2 text-light-on-surface hover:bg-light-surface-container-low`}>
                     Log out
                   </button>
                 </div>
-                <button
-                  type="button"
-                  onClick={handleLogout}
-                  aria-label={`Log out (${user.email})`}
-                  className={`md:hidden ${pill} min-w-11 bg-light-surface-container-low text-light-on-surface border border-light-outline-variant hover:border-light-primary`}
-                >
-                  <Icon name="logout" />
-                </button>
               </>
             ) : (
               <>

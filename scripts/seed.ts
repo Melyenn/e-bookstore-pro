@@ -30,6 +30,7 @@ interface SeedBook {
   publisher?: string;
   goodreads_list?: string;
   goodreads_rank?: number;
+  preview_isbns?: string[];
 }
 
 export async function seed({ quiet = false } = {}) {
@@ -70,6 +71,7 @@ export async function seed({ quiet = false } = {}) {
             goodreadsList: b.goodreads_list ?? null,
             goodreadsRank: b.goodreads_rank ?? null,
             popularityRank: popularity.get(b.id) ?? null,
+            previewIsbns: b.preview_isbns ?? [],
           },
         },
         upsert: true,

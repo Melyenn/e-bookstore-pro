@@ -1,25 +1,40 @@
-import { useMemo } from 'react';
-import { useQuery, useQueryClient } from '@tanstack/react-query';
-import { Link, Navigate, useNavigate, useSearchParams } from 'react-router-dom';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { keepPreviousData, useQuery, useQueryClient } from '@tanstack/react-query';
+import { Link, Navigate, useBlocker, useNavigate, useSearchParams } from 'react-router-dom';
 import { ApiError } from '../../api/client';
 import { fetchCheckoutQuote } from '../../api/checkout';
 import { placeOrder } from '../../api/orders';
+import type { ShippingAddress, ShippingMethod } from '../../api/types';
 import { Alert } from '../../components/Alert';
 import { BookCover } from '../../components/BookCover';
+import { Icon } from '../../components/Icon';
 import { SkeletonBlock } from '../../components/Skeleton';
 import { Spinner } from '../../components/Spinner';
 import { StepIndicator } from '../../components/StepIndicator';
-import { btn, card } from '../../components/ui';
+import { btn, card, focusRing } from '../../components/ui';
 import { bookPath, parseBookId } from '../../lib/bookPath';
 import { formatPrice } from '../../lib/formatPrice';
 import { useDocumentTitle } from '../../lib/useDocumentTitle';
 import { useAuth } from '../auth/AuthContext';
 import { useCart } from '../cart/CartContext';
 import { lastOrder } from './lastOrder';
+import { LeaveWarning } from './LeaveWarning';
+import { OrderTotals } from './OrderTotals';
 import { PaymentForm } from './PaymentForms';
+import { ShippingForm } from './ShippingForm';
+import {
+  emptyAddress,
+  formatAddress,
+  formatEta,
+  isDirtyAddress,
+  savedDelivery,
+  trimAddress,
+  validateAddress,
+  type AddressErrors,
+  type AddressField,
+} from './shippingAddress';
 
 export function CheckoutPage() {
-  useDocumentTitle('Payment');
   const cart = useCart();
   const { user, signOut } = useAuth();
   const navigate = useNavigate();
@@ -32,25 +47,104 @@ export function CheckoutPage() {
     [buyId, cart.items],
   );
 
-  // One server-priced quote per order content. (useQuery dedupes StrictMode double mounts.)
+  // A reader who has ordered before starts on payment with their last address; everyone else fills it in.
+  const saved = useMemo(() => savedDelivery.get(user?.id), [user?.id]);
+  const [address, setAddress] = useState<ShippingAddress>(() => saved.address ?? emptyAddress());
+  const [method, setMethod] = useState<ShippingMethod>(saved.method ?? 'standard');
+  const [remember, setRemember] = useState(saved.remember);
+  const [stage, setStage] = useState<'delivery' | 'payment'>(saved.address ? 'payment' : 'delivery');
+  const [errors, setErrors] = useState<AddressErrors>({});
+  const [deliveryError, setDeliveryError] = useState<string | null>(null);
+  useDocumentTitle(stage === 'delivery' ? 'Delivery' : 'Payment');
+
+  // One server-priced quote per order content and delivery choice; the old one stays visible while
+  // a changed delivery method is re-priced.
   const intent = useQuery({
-    queryKey: ['checkout-quote', user?.id, items],
-    queryFn: () => fetchCheckoutQuote(items),
+    queryKey: ['checkout-quote', user?.id, items, method],
+    queryFn: () => fetchCheckoutQuote(items, method),
     enabled: (buyId !== null || cart.ready) && items.length > 0,
     retry: false,
     staleTime: Infinity,
     gcTime: 0,
     refetchOnWindowFocus: false,
+    placeholderData: keepPreviousData,
   });
+
+  // Delivery details only reach us with the order, so until it is placed, leaving loses them.
+  const orderPlaced = useRef(false);
+  const detailsAtRisk = isDirtyAddress(address, saved.address ?? null);
+  const blocker = useBlocker(
+    useCallback(
+      ({ currentLocation, nextLocation }: { currentLocation: { pathname: string }; nextLocation: { pathname: string } }) =>
+        !orderPlaced.current && detailsAtRisk && currentLocation.pathname !== nextLocation.pathname,
+      [detailsAtRisk],
+    ),
+  );
+  // Closing the tab or reloading is the browser's own warning, not ours.
+  useEffect(() => {
+    if (!detailsAtRisk) return;
+    const warn = (e: BeforeUnloadEvent) => e.preventDefault();
+    window.addEventListener('beforeunload', warn);
+    return () => window.removeEventListener('beforeunload', warn);
+  }, [detailsAtRisk]);
 
   if (buyId === null && !cart.ready) return <Spinner label="Loading your cart…" />;
   if (items.length === 0) return <Navigate to="/cart" replace />;
 
+  /** While a message is showing, keep checking that field as the reader types. */
+  function onAddressChange(next: ShippingAddress) {
+    setAddress(next);
+    setErrors((prev) => {
+      const shown = Object.keys(prev) as AddressField[];
+      if (shown.length === 0) return prev;
+      const fresh = validateAddress(next);
+      const kept: AddressErrors = {};
+      for (const field of shown) if (fresh[field]) kept[field] = fresh[field];
+      return kept;
+    });
+  }
+
+  function onContinue() {
+    const next = validateAddress(address);
+    setErrors(next);
+    setDeliveryError(null);
+    if (Object.keys(next).length > 0) {
+      const first = Object.keys(next)[0] as AddressField;
+      document.getElementById(`ship-${first === 'fullName' ? 'name' : first}`)?.focus();
+      return;
+    }
+    setAddress(trimAddress(address));
+    setStage('payment');
+  }
+
   // The demo card was accepted: record the order on the server (it prices it again), then show it.
   async function onSuccess() {
     if (!intent.data) return;
-    const { order } = await placeOrder(items);
-    lastOrder.set({ amountCents: order.amountCents, lines: order.lines, reference: order.reference });
+    const shipTo = trimAddress(address);
+    try {
+      const { order } = await placeOrder(items, { shippingMethod: method, address: shipTo });
+      // The details are safe now: the order carries them, and the success page is not a loss.
+      orderPlaced.current = true;
+      // Only what the reader asked us to keep; unticking also wipes anything kept earlier.
+      if (remember) savedDelivery.save(user?.id, { address: shipTo, method });
+      else savedDelivery.forget(user?.id);
+      lastOrder.set(order);
+    } catch (err) {
+      // The server is the authority on the address: show its complaints on the form, not on the card.
+      if (err instanceof ApiError && err.code === 'VALIDATION_ERROR') {
+        const issues = (err.details.issues as { path: string; message: string }[] | undefined) ?? [];
+        const mapped: AddressErrors = {};
+        for (const issue of issues) {
+          const field = issue.path.replace(/^address\./, '') as AddressField;
+          if (field in shipTo) mapped[field] = issue.message;
+        }
+        setErrors(mapped);
+        setDeliveryError(Object.keys(mapped).length ? 'Please check your delivery address.' : err.message);
+        setStage('delivery');
+        return;
+      }
+      throw err;
+    }
     void queryClient.invalidateQueries({ queryKey: ['orders'] });
     navigate('/checkout/success', { replace: true });
     if (buyId === null) cart.clear(); // Buy now never touches the cart
@@ -58,18 +152,24 @@ export function CheckoutPage() {
 
   const data = intent.data;
   const err = intent.error instanceof ApiError ? intent.error : null;
+  const bookCount = (data?.lines ?? []).reduce((n, l) => n + l.quantity, 0);
 
   return (
     <div className="max-w-wide w-full mx-auto px-gutter-md md:px-gutter-xl py-gutter-lg md:pt-gutter-xl md:pb-section flex flex-col gap-gutter-lg">
-      <StepIndicator current={2} />
+      <LeaveWarning
+        open={blocker.state === 'blocked'}
+        onStay={() => blocker.reset?.()}
+        onLeave={() => blocker.proceed?.()}
+      />
+      <StepIndicator current={stage === 'delivery' ? 2 : 3} />
       <div className="flex flex-col-reverse lg:grid lg:grid-cols-[minmax(0,3fr)_minmax(0,2fr)] items-start gap-gutter-lg lg:gap-gutter-xl">
-        <section className="w-full flex flex-col gap-gutter-md lg:sticky lg:top-[calc(theme(spacing.header)+24px)]" aria-labelledby="payment-title">
+        <section className="w-full flex flex-col gap-gutter-md" aria-labelledby="checkout-title">
           <div className={`${card} p-gutter-md md:p-gutter-lg flex flex-col gap-gutter-md`}>
-            <h1 id="payment-title" className="font-headline text-headline-lg text-light-on-surface">
-              Payment
+            <h1 id="checkout-title" className="font-headline text-headline-lg text-light-on-surface">
+              {stage === 'delivery' ? 'Delivery' : 'Payment'}
             </h1>
             {intent.isPending ? (
-              <div className="flex flex-col gap-gutter-md" aria-busy="true" aria-label="Preparing payment">
+              <div className="flex flex-col gap-gutter-md" aria-busy="true" aria-label="Preparing checkout">
                 <SkeletonBlock className="h-[120px] rounded-xl" />
                 <SkeletonBlock className="h-12 rounded-full" />
               </div>
@@ -96,22 +196,71 @@ export function CheckoutPage() {
                   </button>
                 )}
               </div>
+            ) : stage === 'delivery' ? (
+              <>
+                {deliveryError && <Alert>{deliveryError}</Alert>}
+                <ShippingForm
+                  address={address}
+                  onChange={onAddressChange}
+                  errors={errors}
+                  options={data?.shippingOptions}
+                  method={method}
+                  onMethodChange={setMethod}
+                  remember={remember}
+                  onRememberChange={setRemember}
+                  itemsCents={data?.itemsCents}
+                  onSubmit={onContinue}
+                />
+              </>
             ) : (
-              <PaymentForm amountCents={data!.amountCents} onSuccess={onSuccess} />
+              <>
+                <div className="rounded-xl border border-light-outline-variant p-gutter-md flex flex-col gap-gutter-sm" aria-label="Delivery details">
+                  <div className="flex items-start justify-between gap-gutter-md">
+                    <p className="flex items-start gap-2 font-body text-body-md text-light-on-surface">
+                      <Icon name="location_on" className="text-light-primary shrink-0 mt-0.5" />
+                      <span>
+                        <span className="block font-label text-label-md text-light-on-surface-variant">Deliver to</span>
+                        {formatAddress(address)}
+                      </span>
+                    </p>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setDeliveryError(null);
+                        setStage('delivery');
+                      }}
+                      className={`${btn.link} shrink-0`}
+                    >
+                      <Icon name="edit" className="text-[1.125rem]" />
+                      Change
+                    </button>
+                  </div>
+                  {data && (
+                    <p className="flex items-start gap-2 font-body text-body-md text-light-on-surface">
+                      <Icon name="local_shipping" className="text-light-primary shrink-0 mt-0.5" />
+                      <span>
+                        {data.shipping.label} · arrives {formatEta(data.shipping.etaDays)} ·{' '}
+                        <span className="tabular-nums">{data.shipping.cents === 0 ? 'Free' : formatPrice(data.shipping.cents)}</span>
+                      </span>
+                    </p>
+                  )}
+                </div>
+                <PaymentForm amountCents={data!.amountCents} onSuccess={onSuccess} />
+              </>
             )}
           </div>
           {buyId !== null ? (
-            <Link to={data?.lines[0] ? bookPath({ id: buyId, title: data.lines[0].title }) : `/books/${buyId}`} className={btn.link}>
+            <Link to={data?.lines[0] ? bookPath({ id: buyId, title: data.lines[0].title }) : `/books/${buyId}`} className={`${btn.link} ${focusRing}`}>
               ← Back to book
             </Link>
           ) : (
-            <Link to="/cart" className={btn.link}>
+            <Link to="/cart" className={`${btn.link} ${focusRing}`}>
               ← Back to cart
             </Link>
           )}
         </section>
 
-        <aside className={`w-full lg:sticky lg:top-[calc(theme(spacing.header)+24px)] ${card} p-gutter-md md:p-gutter-lg flex flex-col gap-gutter-md`} aria-label="Order summary">
+        <aside className={`w-full lg:sticky lg:top-[calc(theme(spacing.header)+1.5rem)] ${card} p-gutter-md md:p-gutter-lg flex flex-col gap-gutter-md`} aria-label="Order summary">
           <h2 className="font-headline text-headline-sm text-light-on-surface">Order summary</h2>
           {data ? (
             <>
@@ -132,13 +281,16 @@ export function CheckoutPage() {
                   </li>
                 ))}
               </ul>
-              <div className="pt-gutter-md border-t border-light-outline-variant flex items-baseline justify-between gap-gutter-sm">
-                <span className="font-headline text-headline-sm text-light-on-surface">Total</span>
-                <span className="font-headline text-headline-lg text-light-primary tabular-nums" data-testid="checkout-total">
-                  {formatPrice(data.amountCents)}
-                </span>
-              </div>
-              <p className="font-body text-body-md text-light-on-surface-variant">Prices confirmed by our server. No shipping — digital editions.</p>
+              <OrderTotals
+                itemsCents={data.itemsCents}
+                shippingCents={data.shipping.cents}
+                shippingLabel={data.shipping.label}
+                amountCents={data.amountCents}
+                currency={data.currency}
+                bookCount={bookCount}
+                totalTestId="checkout-total"
+              />
+              <p className="font-body text-body-md text-light-on-surface-variant">Prices and delivery confirmed by our server. Delivery within Germany.</p>
             </>
           ) : (
             <div className="flex flex-col gap-gutter-md" aria-hidden="true">

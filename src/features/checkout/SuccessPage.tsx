@@ -9,6 +9,8 @@ import { btn, card } from '../../components/ui';
 import { formatPrice } from '../../lib/formatPrice';
 import { useDocumentTitle } from '../../lib/useDocumentTitle';
 import { lastOrder } from './lastOrder';
+import { OrderTotals } from './OrderTotals';
+import { METHOD_LABELS, formatAddress } from './shippingAddress';
 
 export function SuccessPage() {
   useDocumentTitle('Payment successful');
@@ -16,7 +18,7 @@ export function SuccessPage() {
 
   return (
     <div className="max-w-page w-full mx-auto px-gutter-md md:px-gutter-xl py-gutter-lg md:pt-section md:pb-section flex-1 flex flex-col items-center justify-center gap-gutter-xl">
-      <StepIndicator current={3} />
+      <StepIndicator current={4} />
       <section className="max-w-xl w-full flex flex-col items-center text-center gap-gutter-lg" aria-labelledby="success-heading">
         <CoverFan
           books={[COVERS.sunrise, COVERS.fourthWing, COVERS.greatBig]}
@@ -44,6 +46,26 @@ export function SuccessPage() {
                 </li>
               ))}
             </ul>
+            {order.shippingMethod && (
+              <div className="py-gutter-md border-t border-light-outline-variant">
+                <OrderTotals
+                  itemsCents={order.itemsCents}
+                  shippingCents={order.shippingCents}
+                  shippingLabel={METHOD_LABELS[order.shippingMethod]}
+                  amountCents={order.amountCents}
+                  currency={order.currency}
+                  bookCount={order.lines.reduce((n, l) => n + l.quantity, 0)}
+                />
+              </div>
+            )}
+            {order.shippingAddress && (
+              <p className="pb-gutter-md flex items-start gap-2 font-body text-body-md text-light-on-surface-variant">
+                <Icon name="local_shipping" className="text-light-primary shrink-0 mt-0.5" />
+                <span>
+                  On its way to <span className="text-light-on-surface">{formatAddress(order.shippingAddress)}</span>
+                </span>
+              </p>
+            )}
           </div>
         )}
         {order?.reference && <p className="font-mono text-mono-md text-light-on-surface-variant">Order reference: {order.reference}</p>}

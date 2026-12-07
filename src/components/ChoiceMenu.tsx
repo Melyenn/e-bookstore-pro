@@ -116,7 +116,7 @@ export function ChoiceMenu<T extends string | number>({
                 }`}
               >
                 {o.label}
-                {on && <Icon name="check" className="text-[20px]" />}
+                {on && <Icon name="check" className="text-[1.25rem]" />}
               </button>
             );
           })}

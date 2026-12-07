@@ -40,7 +40,7 @@ export const CartLine = memo(function CartLine({
                 onClick={() => (item.quantity <= 1 ? onRemove(item.bookId) : onQuantity(item.bookId, item.quantity - 1))}
                 className={step}
               >
-                <Icon name="remove" className="text-[18px]" />
+                <Icon name="remove" className="text-[1.125rem]" />
               </button>
               <span className="min-w-6 text-center font-label text-label-md text-light-on-surface tabular-nums" aria-live="polite" aria-label={`Quantity ${item.quantity}`}>
                 {item.quantity}
@@ -52,7 +52,7 @@ export const CartLine = memo(function CartLine({
                 onClick={() => onQuantity(item.bookId, item.quantity + 1)}
                 className={step}
               >
-                <Icon name="add" className="text-[18px]" />
+                <Icon name="add" className="text-[1.125rem]" />
               </button>
             </div>
             <button

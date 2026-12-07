@@ -154,7 +154,7 @@ export function HomePage() {
     <>
       {/* 1. Hero */}
       <section className="border-b border-light-outline-variant">
-        <div className="max-w-7xl mx-auto px-gutter-md md:px-gutter-xl py-gutter-xl md:py-section grid grid-cols-1 lg:grid-cols-12 items-center gap-gutter-lg md:gap-gutter-xl">
+        <div className="max-w-wide mx-auto px-gutter-md md:px-gutter-xl py-gutter-xl md:py-section grid grid-cols-1 lg:grid-cols-12 items-center gap-gutter-lg md:gap-gutter-xl">
           <div className="lg:col-span-6 flex flex-col gap-gutter-lg">
             <div className="flex flex-col gap-gutter-xs md:gap-gutter-sm text-center lg:text-left">
               <h1 className="font-display text-display-lg-mobile md:text-display-lg text-light-on-surface text-balance">
@@ -193,7 +193,7 @@ export function HomePage() {
       </section>
 
       {/* 3. Browse by genre */}
-      <section id="genres" aria-labelledby="genres-title" className="max-w-7xl w-full mx-auto px-gutter-md md:px-gutter-xl py-gutter-xl md:py-section flex flex-col gap-gutter-md md:gap-gutter-lg border-b border-light-outline-variant scroll-mt-20">
+      <section id="genres" aria-labelledby="genres-title" className="max-w-wide w-full mx-auto px-gutter-md md:px-gutter-xl py-gutter-xl md:py-section flex flex-col gap-gutter-md md:gap-gutter-lg border-b border-light-outline-variant scroll-mt-20">
         <SectionHead id="genres-title" title="Browse by genre" link={{ to: '/books', label: 'See all books →' }} />
         {genres.isError ? (
           <p role="alert" className="font-body text-body-md text-light-on-surface-variant">
@@ -223,13 +223,13 @@ export function HomePage() {
       </section>
 
       {/* 4. Bestsellers */}
-      <section aria-labelledby="bestsellers-title" className="max-w-7xl w-full mx-auto px-gutter-md md:px-gutter-xl py-gutter-xl md:py-section flex flex-col gap-gutter-md md:gap-gutter-lg border-b border-light-outline-variant">
+      <section aria-labelledby="bestsellers-title" className="max-w-wide w-full mx-auto px-gutter-md md:px-gutter-xl py-gutter-xl md:py-section flex flex-col gap-gutter-md md:gap-gutter-lg border-b border-light-outline-variant">
         <SectionHead id="bestsellers-title" title="Bestsellers" subtitle="Goodreads' most-read books of 2025" link={{ to: '/books?bestseller=true', label: 'See all bestsellers →' }} />
         <Shelf books={bestsellers.data?.items} isPending={bestsellers.isPending} isError={bestsellers.isError} onRetry={() => bestsellers.refetch()} count={6} label="bestsellers" />
       </section>
 
       {/* 5. Three small promises */}
-      <section aria-label="Bookshop promises" className="max-w-7xl w-full mx-auto px-gutter-md md:px-gutter-xl py-gutter-xl">
+      <section aria-label="Bookshop promises" className="max-w-wide w-full mx-auto px-gutter-md md:px-gutter-xl py-gutter-xl">
         <ul className="grid grid-cols-1 md:grid-cols-2 gap-gutter-sm md:gap-gutter-lg">
           {[
             ['menu_book', 'Browse freely – no account needed'],

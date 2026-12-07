@@ -75,7 +75,7 @@ export function RateBook({ book, myRating }: { book: BookDetail; myRating: numbe
                     setHover(0); // show the confirmation right away
                     mutation.mutate(n);
                   }}
-                  className={`inline-flex items-center justify-center w-9 h-9 rounded-full text-[26px] leading-none transition-colors duration-state-change hover:bg-light-surface-container-low ${focusRing} ${
+                  className={`inline-flex items-center justify-center w-9 h-9 rounded-full text-[1.625rem] leading-none transition-colors duration-state-change hover:bg-light-surface-container-low ${focusRing} ${
                     n <= shown ? 'text-rating' : 'text-light-outline-variant'
                   }`}
                 >

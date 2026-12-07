@@ -1,13 +1,8 @@
-import type { CheckoutLine } from '../../api/types';
+import type { Order } from '../../api/types';
 import { session } from '../../lib/storage';
 
-/** What the success screen shows; kept for this tab only. */
-export interface LastOrder {
-  amountCents: number;
-  lines: CheckoutLine[];
-  /** Demo order number shown on the success screen. */
-  reference?: string;
-}
+/** The order the success screen shows, exactly as the server recorded it; kept for this tab only. */
+export type LastOrder = Order;
 
 const KEY = 'lastOrder';
 export const lastOrder = {

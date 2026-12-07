@@ -1,6 +1,6 @@
-const STEPS = ['Cart', 'Payment', 'Done'] as const;
+const STEPS = ['Cart', 'Delivery', 'Payment', 'Done'] as const;
 
-export function StepIndicator({ current }: { current: 1 | 2 | 3 }) {
+export function StepIndicator({ current }: { current: 1 | 2 | 3 | 4 }) {
   return (
     <nav aria-label="Checkout progress">
       <ol className="flex items-center gap-gutter-sm font-label text-label-md text-light-on-surface-variant">

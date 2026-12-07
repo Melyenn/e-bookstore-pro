@@ -20,6 +20,8 @@ const { Order } = await import('../../server/models/Order');
 const emailService = await import('../../server/services/email');
 
 const app = createApp();
+/** A deliverable address, with a name that needs trimming. */
+const ADDRESS = { fullName: '  Mary Nguyen ', phone: '0901234567', address: '123 Nguyen Hue, Quan 1, TP. Ho Chi Minh' };
 let lastOtp = '';
 vi.spyOn(emailService, 'sendOtpEmail').mockImplementation(async (_to, otp) => {
   lastOtp = otp;
@@ -137,12 +139,15 @@ describe('catalog', () => {
       coverImage: '/covers/74-fourth-wing.jpg',
     });
     expect(res.body.book.description.length).toBeGreaterThan(20);
+    expect(res.body.book.previewIsbns.length).toBeGreaterThan(0);
+    for (const isbn of res.body.book.previewIsbns) expect(isbn).toMatch(/^97[89]\d{10}$/);
     expect(res.body.byAuthor.map((b: { title: string }) => b.title)).toEqual(['Onyx Storm', 'Iron Flame']);
     expect(res.body.related.length).toBeGreaterThan(0);
     for (const b of res.body.related) {
       expect(b.category).toBe('Fantasy');
       expect(b.author).not.toBe('Rebecca Yarros');
       expect(b.description).toBeUndefined(); // list shape only
+      expect(b.previewIsbns).toBeUndefined();
     }
     const missing = await request(app).get('/api/books/9999').expect(404);
     expect(missing.body.error.code).toBe('BOOK_NOT_FOUND');
@@ -250,6 +255,29 @@ describe('checkout', () => {
     expect(res.body.currency).toBe('EUR');
     expect(res.body.lines).toHaveLength(2);
     expect(res.body).not.toHaveProperty('clientSecret'); // no payment provider
+    // Over 20 €: standard delivery is free, so the total is the books alone. No tax is added.
+    expect(res.body.itemsCents).toBe(4097);
+    expect(res.body.shipping).toMatchObject({ method: 'standard', cents: 0, fullCents: 299, freeApplied: true });
+    expect(res.body).not.toHaveProperty('vatCents');
+    expect(res.body.shippingOptions.map((o: { method: string }) => o.method)).toEqual(['standard', 'express']);
+  });
+
+  it('charges delivery below the free threshold, per method', async () => {
+    const agent = await loggedInAgent();
+    const quote = (shippingMethod?: string) =>
+      agent.post('/api/checkout/quote').send({ items: [{ bookId: 99, quantity: 1 }], shippingMethod }).expect(200);
+
+    // 9,99 €: under 20 €, so standard delivery is charged.
+    const standard = (await quote()).body;
+    expect(standard.shipping).toMatchObject({ method: 'standard', cents: 299, freeApplied: false, freeFromCents: 2000, etaDays: [2, 4] });
+    expect(standard.amountCents).toBe(999 + 299);
+
+    const express = (await quote('express')).body;
+    expect(express.shipping).toMatchObject({ method: 'express', cents: 599, freeFromCents: null });
+    expect(express.amountCents).toBe(999 + 599);
+
+    // An unknown delivery option is refused rather than guessed at.
+    await agent.post('/api/checkout/quote').send({ items: [{ bookId: 99, quantity: 1 }], shippingMethod: 'drone' }).expect(400);
   });
 
   it('validates the cart', async () => {
@@ -270,7 +298,7 @@ describe('checkout', () => {
 describe('orders', () => {
   it('requires login', async () => {
     await request(app).get('/api/orders').expect(401);
-    await request(app).post('/api/orders').send({ items: [{ bookId: 74, quantity: 1 }] }).expect(401);
+    await request(app).post('/api/orders').send({ items: [{ bookId: 74, quantity: 1 }], shippingMethod: 'standard', address: ADDRESS }).expect(401);
   });
 
   it('places an order priced by the server and lists only the reader’s own orders, newest first', async () => {
@@ -279,10 +307,27 @@ describe('orders', () => {
 
     const quote = (await agent.post('/api/checkout/quote').send({ items: [{ bookId: 74, quantity: 2 }] }).expect(200)).body;
     // A price sent by the client is ignored.
-    const first = await agent.post('/api/orders').send({ items: [{ bookId: 74, quantity: 2, unitPriceCents: 1 }] }).expect(201);
-    expect(first.body.order).toMatchObject({ amountCents: quote.amountCents, currency: 'EUR', lines: quote.lines });
+    const first = await agent
+      .post('/api/orders')
+      .send({ items: [{ bookId: 74, quantity: 2, unitPriceCents: 1 }], shippingMethod: 'standard', address: ADDRESS })
+      .expect(201);
+    expect(first.body.order).toMatchObject({
+      amountCents: quote.amountCents,
+      itemsCents: quote.itemsCents,
+      shippingCents: quote.shipping.cents,
+      shippingMethod: 'standard',
+      currency: 'EUR',
+      lines: quote.lines,
+      // The address is frozen onto the order, trimmed.
+      shippingAddress: { ...ADDRESS, fullName: 'Mary Nguyen' },
+    });
     expect(first.body.order.reference).toMatch(/^EB-[A-Z0-9]{8}$/);
-    const second = await agent.post('/api/orders').send({ items: [{ bookId: 75, quantity: 1 }] }).expect(201);
+    const second = await agent
+      .post('/api/orders')
+      .send({ items: [{ bookId: 75, quantity: 1 }], shippingMethod: 'express', address: ADDRESS })
+      .expect(201);
+    // One cheap book by express: delivery is charged and frozen too.
+    expect(second.body.order).toMatchObject({ itemsCents: 1299, shippingMethod: 'express', shippingCents: 599, amountCents: 1299 + 599 });
 
     const mine = (await agent.get('/api/orders').expect(200)).body.items;
     expect(mine.map((o: { reference: string }) => o.reference)).toEqual([second.body.order.reference, first.body.order.reference]);
@@ -299,6 +344,64 @@ describe('orders', () => {
     const agent = await loggedInAgent();
     expect((await agent.post('/api/orders').send({ items: [] }).expect(400)).body.error.code).toBe('CART_EMPTY');
     expect((await agent.post('/api/orders').send({ items: [{ bookId: 9999, quantity: 1 }] }).expect(400)).body.error.code).toBe('BOOK_NOT_FOUND');
+  });
+
+  it('still returns orders placed before the shop delivered anything', async () => {
+    const agent = await loggedInAgent();
+    const me = (await agent.get('/api/auth/me').expect(200)).body.user;
+    // An order document in the old shape: no address, no delivery, no VAT.
+    await Order.collection.insertOne({
+      reference: 'EB-LEGACY01',
+      userId: me.id,
+      lines: [{ bookId: 74, title: 'Fourth Wing', author: 'Rebecca Yarros', category: 'Fantasy', coverImage: null, unitPriceCents: 1299, quantity: 1 }],
+      amountCents: 1299,
+      currency: 'EUR',
+      createdAt: new Date(),
+    });
+    // And one from when the address was a set of separate inputs.
+    await Order.collection.insertOne({
+      reference: 'EB-LEGACY02',
+      userId: me.id,
+      lines: [{ bookId: 74, title: 'Fourth Wing', author: 'Rebecca Yarros', category: 'Fantasy', coverImage: null, unitPriceCents: 1299, quantity: 1 }],
+      itemsCents: 1299,
+      shippingMethod: 'standard',
+      shippingCents: 299,
+      shippingAddress: { fullName: 'Anna Fischer', street: 'Buchstraße 12', extra: '', postalCode: '10115', city: 'Berlin', country: 'DE' },
+      vatRate: 0.07,
+      vatCents: 105,
+      amountCents: 1598,
+      currency: 'EUR',
+      createdAt: new Date(Date.now() + 1000),
+    });
+
+    const [folded, order] = (await agent.get('/api/orders').expect(200)).body.items;
+    // The separate fields are folded into the one address line, keeping the phone empty.
+    expect(folded.shippingAddress).toEqual({ fullName: 'Anna Fischer', phone: '', address: 'Buchstraße 12, 10115 Berlin, DE' });
+    expect(order).toMatchObject({
+      reference: 'EB-LEGACY01',
+      amountCents: 1299,
+      itemsCents: 1299, // nothing was charged for delivery back then
+      shippingCents: 0,
+      shippingMethod: null,
+      shippingAddress: null,
+    });
+    // Amounts an old order carried that checkout no longer works with are simply not returned.
+    expect(order).not.toHaveProperty('vatCents');
+  });
+
+  it('refuses an order without a deliverable address', async () => {
+    const agent = await loggedInAgent();
+    const items = [{ bookId: 74, quantity: 1 }];
+    // No address at all.
+    expect((await agent.post('/api/orders').send({ items }).expect(400)).body.error.code).toBe('VALIDATION_ERROR');
+    // Anything but digits in the phone field, and the failing field is named.
+    const bad = await agent.post('/api/orders').send({ items, address: { ...ADDRESS, phone: '+84 90 123 4567' } }).expect(400);
+    expect(bad.body.error.details.issues).toEqual(
+      expect.arrayContaining([{ path: 'address.phone', message: 'A phone number is 8 to 15 digits, e.g. 0123456789.' }]),
+    );
+    // The address itself is free text, but it cannot be empty.
+    await agent.post('/api/orders').send({ items, address: { ...ADDRESS, address: '   ' } }).expect(400);
+    expect(await Order.countDocuments()).toBe(0);
   });
 });
 
