@@ -1,8 +1,9 @@
-import { useEffect, useRef } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import type { BookDetail } from '../../api/types';
 import { Icon } from '../../components/Icon';
 import { btn } from '../../components/ui';
+import { loadViewerApi } from './googleBooksViewer';
 import { SampleReader } from './SampleReader';
 
 /** URL hash while the reader is open: the browser's Back button (or a phone's back swipe) closes it. */
@@ -20,6 +21,23 @@ export function BookPreview({ book, className = '' }: { book: BookDetail; classN
   const open = hasSample && location.hash === READER_HASH;
   const openRef = useRef(open);
   openRef.current = open;
+
+  /**
+   * Google's viewer library is ~260 KB: it is fetched when a reader shows intent to open the
+   * reader (pointer on the button, Tab to it, finger down), not on every book page view, so a
+   * reader who never opens a sample pays nothing for it.
+   */
+  const [warm, setWarm] = useState(false);
+  const warmOnIntent = () => {
+    if (hasSample) setWarm(true);
+  };
+  useEffect(() => {
+    if (open) setWarm(true);
+  }, [open]);
+  useEffect(() => {
+    // Cached per page load, so the reader itself reuses this one load.
+    if (warm) void loadViewerApi().catch(() => {});
+  }, [warm]);
 
   const openReader = () =>
     navigate({ pathname: location.pathname, search: location.search, hash: READER_HASH }, { state: { openedReader: true } });
@@ -54,7 +72,15 @@ export function BookPreview({ book, className = '' }: { book: BookDetail; classN
 
   return (
     <>
-      <button type="button" onClick={openReader} className={`${btn.secondary} ${className}`} aria-haspopup="dialog">
+      <button
+        type="button"
+        onClick={openReader}
+        onPointerEnter={warmOnIntent}
+        onPointerDown={warmOnIntent}
+        onFocus={warmOnIntent}
+        className={`${btn.secondary} ${className}`}
+        aria-haspopup="dialog"
+      >
         <Icon name="menu_book" className="text-[1.25rem]" />
         Read a sample
       </button>
