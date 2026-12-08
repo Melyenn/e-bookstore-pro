@@ -67,7 +67,9 @@ test('after warming, the click opens page 1 with no loading state', async ({ pag
 test('clicking with no prior intent still opens the reader', async ({ page }) => {
   await installFakeGoogleBooks(page);
   await page.goto(`/books/${BOOK_WITH_SAMPLE}`);
-  await page.getByRole('button', { name: sampleButton }).click({ force: true });
+  // A real click moves the pointer onto the button first, which warms it. Dispatching the click on
+  // its own is the only way to land one with no intent event before it.
+  await page.getByRole('button', { name: sampleButton }).dispatchEvent('click');
   await expect(page.getByRole('dialog')).toBeVisible();
   await expect(page.getByText('Free sample · page 1')).toBeVisible();
 });
