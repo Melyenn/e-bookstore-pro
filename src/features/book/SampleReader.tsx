@@ -646,9 +646,16 @@ function PageTurn({ dir, onTurn, disabled, hideOnPhone }: { dir: 1 | -1; onTurn:
 function ReaderStatus({ status, book, onRetry }: { status: Exclude<Status, 'ready'>; book: BookDetail; onRetry: () => void }) {
   return (
     <div role="status" className="absolute inset-0 flex flex-col items-center justify-center gap-gutter-md p-gutter-lg text-center text-[color:var(--reader-muted)]">
-      <BookCover book={book} size="card" className="h-[60%] max-w-full" />
       {status === 'loading' ? (
         <>
+          {/*
+           * The book, in the footprint the first page will take, so its arrival reads as the page
+           * turning up rather than something breaking. It fades in only once the page is late:
+           * a reader whose sample was built during their intent never sees it at all.
+           */}
+          <div className="animate-surface-in [animation-delay:400ms] [animation-fill-mode:both]">
+            <BookCover book={book} size="anchor" />
+          </div>
           <span className="w-6 h-6 rounded-full border-2 border-[color:var(--reader-line)] border-t-light-primary animate-spin" aria-hidden="true" />
           <span className="font-label text-label-md">Opening the sample…</span>
         </>

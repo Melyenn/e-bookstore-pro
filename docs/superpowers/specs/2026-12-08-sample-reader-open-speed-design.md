@@ -109,3 +109,11 @@ The library plus the first page took 3 233 ms to be ready off-screen on a cold c
 than a real hover: a reader who clicks immediately still waits, and sees the book's cover rather than
 an empty frame while they do. The win is unconditional for anyone whose pointer rests on the button,
 and the book page itself still fetches nothing from Google for readers who never open a sample.
+
+## Correction (2026-12-08, after review on screen)
+
+The cover was first rendered at `size="card"`, which for a book with real cover art carries
+`w-full` — it stretched across the whole reader and cropped, reading as a broken page rather than a
+placeholder. It is now the fixed 120 x 180 `anchor` cover, and it fades in only after 400 ms, so a
+reader whose sample was built during their intent never sees it at all. It is shown while the first
+page is still coming, not in the `unavailable` or `error` states, which keep their own copy.
