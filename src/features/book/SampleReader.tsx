@@ -64,7 +64,16 @@ type Status = 'loading' | 'ready' | 'unavailable' | 'error';
 
 const roundBtn = `inline-flex items-center justify-center w-9 h-9 rounded-full hover:bg-[color:var(--reader-line)] ${focusRing}`;
 
-export function SampleReader({ book, onClose }: { book: BookDetail; onClose: () => void }) {
+export function SampleReader({
+  book,
+  onClose,
+  active,
+}: {
+  book: BookDetail;
+  onClose: () => void;
+  /** The reader is on screen. While it is parked off-screen it must ignore the keyboard. */
+  active: boolean;
+}) {
   const area = useRef<HTMLDivElement>(null);
   const host = useRef<HTMLDivElement>(null);
   const viewer = useRef<GoogleBooksViewer | null>(null);
@@ -398,6 +407,7 @@ export function SampleReader({ book, onClose }: { book: BookDetail; onClose: () 
   // Keys work wherever focus is while the reader is open (it is a modal over the whole page), even
   // after the focused element disappears (e.g. the settings panel closing).
   const onKeyDown = (e: KeyboardEvent) => {
+    if (!active) return; // parked off-screen: the book page owns the keyboard
     const target = e.target as HTMLElement;
     if (target.closest('input, textarea, [data-reader-settings]')) return;
     // Space presses a focused button or link (Buy now, Add to cart…) rather than turning the page.

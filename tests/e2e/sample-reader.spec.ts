@@ -51,3 +51,54 @@ test('a book with no sample warms nothing', async ({ page }) => {
   await page.waitForTimeout(1500);
   expect(google.jsapiRequests()).toBe(0);
 });
+
+test('after warming, the click opens page 1 with no loading state', async ({ page }) => {
+  await installFakeGoogleBooks(page, { delayMs: 300 });
+  await page.goto(`/books/${BOOK_WITH_SAMPLE}`);
+  const btn = page.getByRole('button', { name: sampleButton });
+  await btn.focus();
+  await expect.poll(() => page.locator('.pageImageDisplay img').count()).toBeGreaterThan(0);
+  await btn.click();
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await expect(page.getByText('Opening the sample…')).toHaveCount(0);
+  await expect(page.getByText('Free sample · page 1')).toBeVisible();
+});
+
+test('clicking with no prior intent still opens the reader', async ({ page }) => {
+  await installFakeGoogleBooks(page);
+  await page.goto(`/books/${BOOK_WITH_SAMPLE}`);
+  await page.getByRole('button', { name: sampleButton }).click({ force: true });
+  await expect(page.getByRole('dialog')).toBeVisible();
+  await expect(page.getByText('Free sample · page 1')).toBeVisible();
+});
+
+test('the parked reader ignores the keyboard and the tab order', async ({ page }) => {
+  await installFakeGoogleBooks(page);
+  await page.goto(`/books/${BOOK_WITH_SAMPLE}`);
+  const btn = page.getByRole('button', { name: sampleButton });
+  await btn.focus();
+  await expect.poll(() => page.locator('.pageImageDisplay img').count()).toBeGreaterThan(0);
+
+  // The parked reader is out of reach: no page turns, no focusable controls.
+  await expect(page.getByRole('button', { name: 'Next page' })).toHaveCount(0);
+  await page.keyboard.press('ArrowRight');
+  await page.keyboard.press('ArrowRight');
+
+  await btn.click();
+  await expect(page.getByText('Free sample · page 1')).toBeVisible();
+});
+
+test('closing and re-opening shows page 1 again', async ({ page }) => {
+  const google = await installFakeGoogleBooks(page);
+  await page.goto(`/books/${BOOK_WITH_SAMPLE}`);
+  const btn = page.getByRole('button', { name: sampleButton });
+  await btn.click();
+  await expect(page.getByText('Free sample · page 1')).toBeVisible();
+
+  await page.keyboard.press('Escape');
+  await expect(page.getByRole('dialog')).toBeHidden();
+
+  await btn.click();
+  await expect(page.getByText('Free sample · page 1')).toBeVisible();
+  expect(google.jsapiRequests()).toBe(1);
+});
