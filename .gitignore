@@ -6,3 +6,6 @@ dist
 test-results
 playwright-report
 .e2e
+
+# superpowers plan workspaces (scratch: ledgers, briefs, review packages)
+.superpowers/

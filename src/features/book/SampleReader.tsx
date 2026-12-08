@@ -64,7 +64,16 @@ type Status = 'loading' | 'ready' | 'unavailable' | 'error';
 
 const roundBtn = `inline-flex items-center justify-center w-9 h-9 rounded-full hover:bg-[color:var(--reader-line)] ${focusRing}`;
 
-export function SampleReader({ book, onClose }: { book: BookDetail; onClose: () => void }) {
+export function SampleReader({
+  book,
+  onClose,
+  active,
+}: {
+  book: BookDetail;
+  onClose: () => void;
+  /** The reader is on screen. While it is parked off-screen it must ignore the keyboard. */
+  active: boolean;
+}) {
   const area = useRef<HTMLDivElement>(null);
   const host = useRef<HTMLDivElement>(null);
   const viewer = useRef<GoogleBooksViewer | null>(null);
@@ -398,6 +407,7 @@ export function SampleReader({ book, onClose }: { book: BookDetail; onClose: () 
   // Keys work wherever focus is while the reader is open (it is a modal over the whole page), even
   // after the focused element disappears (e.g. the settings panel closing).
   const onKeyDown = (e: KeyboardEvent) => {
+    if (!active) return; // parked off-screen: the book page owns the keyboard
     const target = e.target as HTMLElement;
     if (target.closest('input, textarea, [data-reader-settings]')) return;
     // Space presses a focused button or link (Buy now, Add to cart…) rather than turning the page.
@@ -504,7 +514,7 @@ export function SampleReader({ book, onClose }: { book: BookDetail; onClose: () 
         <PageTurn dir={-1} onTurn={turn} disabled={status !== 'ready' || (!ended && page === 1)} hideOnPhone={ended} />
         <div ref={area} className="relative flex-1 min-w-0 flex justify-center overflow-hidden">
           <div ref={host} className={`sample-viewer shrink-0 h-full ${status === 'ready' ? '' : 'invisible'}`} />
-          {status !== 'ready' && <ReaderStatus status={status} onRetry={() => setAttempt((n) => n + 1)} />}
+          {status !== 'ready' && <ReaderStatus status={status} book={book} onRetry={() => setAttempt((n) => n + 1)} />}
           {status === 'ready' && checking && !ended && (
             <div className="absolute inset-0 z-[4] flex items-center justify-center bg-[color:var(--reader-bg)]" aria-hidden="true">
               <span className="w-5 h-5 rounded-full border-2 border-[color:var(--reader-line)] border-t-light-primary animate-spin" />
@@ -629,11 +639,23 @@ function PageTurn({ dir, onTurn, disabled, hideOnPhone }: { dir: 1 | -1; onTurn:
   );
 }
 
-function ReaderStatus({ status, onRetry }: { status: Exclude<Status, 'ready'>; onRetry: () => void }) {
+/**
+ * Whatever the page area cannot show yet, with the book's own cover standing in for it: the reader
+ * opens on the book, never on an empty frame, however slow the publisher's first page is.
+ */
+function ReaderStatus({ status, book, onRetry }: { status: Exclude<Status, 'ready'>; book: BookDetail; onRetry: () => void }) {
   return (
     <div role="status" className="absolute inset-0 flex flex-col items-center justify-center gap-gutter-md p-gutter-lg text-center text-[color:var(--reader-muted)]">
       {status === 'loading' ? (
         <>
+          {/*
+           * The book, in the footprint the first page will take, so its arrival reads as the page
+           * turning up rather than something breaking. It fades in only once the page is late:
+           * a reader whose sample was built during their intent never sees it at all.
+           */}
+          <div className="animate-surface-in [animation-delay:400ms] [animation-fill-mode:both]">
+            <BookCover book={book} size="anchor" />
+          </div>
           <span className="w-6 h-6 rounded-full border-2 border-[color:var(--reader-line)] border-t-light-primary animate-spin" aria-hidden="true" />
           <span className="font-label text-label-md">Opening the sample…</span>
         </>
