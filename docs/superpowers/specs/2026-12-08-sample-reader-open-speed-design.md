@@ -94,3 +94,18 @@ never click.
 - Whether the cover-as-first-page lives in `SampleReader` or in the wrapper.
 - Test shape: the existing Playwright e2e covers opening the reader; extend it rather than
   adding a new spec if that reads better.
+
+## Measured result (2026-12-08, after implementation)
+
+Same probe, same machine, real Google Books viewer, book 78:
+
+| | before | after |
+|---|---|---|
+| Click → first page on screen | 3 595 ms · 681 KB | **57 ms · 0 KB** |
+| Google requests on a book page with no intent | 0 (nothing warmed) | 0 — only the two pre-existing `fonts.googleapis.com` CSS requests |
+| Where the cost moved to | the click | the intent window: 11 requests · 302 KB after `pointerenter` |
+
+The library plus the first page took 3 233 ms to be ready off-screen on a cold cache, which is longer
+than a real hover: a reader who clicks immediately still waits, and sees the book's cover rather than
+an empty frame while they do. The win is unconditional for anyone whose pointer rests on the button,
+and the book page itself still fetches nothing from Google for readers who never open a sample.

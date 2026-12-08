@@ -102,3 +102,25 @@ test('closing and re-opening shows page 1 again', async ({ page }) => {
   await expect(page.getByText('Free sample · page 1')).toBeVisible();
   expect(google.jsapiRequests()).toBe(1);
 });
+
+test('a click that beats page 1 shows the cover, not an empty frame', async ({ page }) => {
+  await installFakeGoogleBooks(page, { delayMs: 4000 });
+  await page.goto(`/books/${BOOK_WITH_SAMPLE}`);
+  await page.getByRole('button', { name: sampleButton }).click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog).toBeVisible();
+  const cover = dialog.getByRole('img', { name: /^Cover of / });
+  await expect(cover).toBeVisible();
+  await expect(page.getByText('Free sample · page 1')).toBeVisible({ timeout: 15000 });
+  await expect(cover).toHaveCount(0);
+});
+
+test('a viewer that never loads keeps the error state and its Retry', async ({ page }) => {
+  await installFakeGoogleBooks(page, { fail: true });
+  await page.goto(`/books/${BOOK_WITH_SAMPLE}`);
+  await page.getByRole('button', { name: sampleButton }).click();
+  const dialog = page.getByRole('dialog');
+  await expect(dialog.getByRole('img', { name: /^Cover of / })).toBeVisible();
+  await expect(dialog.getByText('Check your connection and try again')).toBeVisible();
+  await expect(dialog.getByRole('button', { name: 'Try again' })).toBeEnabled();
+});

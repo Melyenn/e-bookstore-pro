@@ -514,7 +514,7 @@ export function SampleReader({
         <PageTurn dir={-1} onTurn={turn} disabled={status !== 'ready' || (!ended && page === 1)} hideOnPhone={ended} />
         <div ref={area} className="relative flex-1 min-w-0 flex justify-center overflow-hidden">
           <div ref={host} className={`sample-viewer shrink-0 h-full ${status === 'ready' ? '' : 'invisible'}`} />
-          {status !== 'ready' && <ReaderStatus status={status} onRetry={() => setAttempt((n) => n + 1)} />}
+          {status !== 'ready' && <ReaderStatus status={status} book={book} onRetry={() => setAttempt((n) => n + 1)} />}
           {status === 'ready' && checking && !ended && (
             <div className="absolute inset-0 z-[4] flex items-center justify-center bg-[color:var(--reader-bg)]" aria-hidden="true">
               <span className="w-5 h-5 rounded-full border-2 border-[color:var(--reader-line)] border-t-light-primary animate-spin" />
@@ -639,9 +639,14 @@ function PageTurn({ dir, onTurn, disabled, hideOnPhone }: { dir: 1 | -1; onTurn:
   );
 }
 
-function ReaderStatus({ status, onRetry }: { status: Exclude<Status, 'ready'>; onRetry: () => void }) {
+/**
+ * Whatever the page area cannot show yet, with the book's own cover standing in for it: the reader
+ * opens on the book, never on an empty frame, however slow the publisher's first page is.
+ */
+function ReaderStatus({ status, book, onRetry }: { status: Exclude<Status, 'ready'>; book: BookDetail; onRetry: () => void }) {
   return (
     <div role="status" className="absolute inset-0 flex flex-col items-center justify-center gap-gutter-md p-gutter-lg text-center text-[color:var(--reader-muted)]">
+      <BookCover book={book} size="card" className="h-[60%] max-w-full" />
       {status === 'loading' ? (
         <>
           <span className="w-6 h-6 rounded-full border-2 border-[color:var(--reader-line)] border-t-light-primary animate-spin" aria-hidden="true" />
